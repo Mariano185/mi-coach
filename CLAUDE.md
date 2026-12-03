@@ -121,7 +121,9 @@ Tabla completa de endpoints en el `README.md` (raíz). Resumen de lo no obvio:
   un día sin fecha muestra el input vacío y DayView solo guarda fecha/horas si cambiaron.
   Si la serie **recién** pasa a hecha y el día es hoy, `hora_fin` = hora actual (= última serie),
   así sale `duracion_min` en `/coach/analisis`; días viejos o editar una serie ya hecha no la tocan.
-  "Ahora" sale de `ahoraLocal()` en JS (TZ del proceso) para poder fijarlo en tests con fake timers.
+  "Ahora" sale de `ahoraLocal()` (`server/src/reloj.ts`): fecha/hora en la zona del atleta
+  (`TZ`, default `America/Argentina/Buenos_Aires`) vía `Intl`, **no** la zona del host; lee
+  `new Date()`, así que se fija en tests con fake timers (vitest corre con `TZ` de Argentina).
   Esto **reemplaza** al viejo botón "Registrar día": no existe más `POST /days/:id/complete`.
 - **`PATCH /program/sets/:id/target`** — el coach corrige la prescripción (`target_*`) sin tocar lo real.
 - **`GET /coach/analisis?dias=42`** — todo lo que el coach necesita en un JSON: e1RM, progresión,

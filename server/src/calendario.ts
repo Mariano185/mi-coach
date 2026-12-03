@@ -1,5 +1,6 @@
 import type Database from "better-sqlite3";
 import type { ObjetivoNutricional } from "./types.js";
+import { ahoraLocal } from "./reloj.js";
 
 // Único lugar que conoce las reglas del ADR 0003 ("dos relojes"): cómo se cruza el
 // programa (semanas por id) con el calendario (fechas).
@@ -97,13 +98,10 @@ export function crearCalendario(semanasEntrada: SemanaCalendario[], hoy: string)
   };
 }
 
-// Fecha LOCAL de hoy (mismo reloj que date('now','localtime') con que se autosetea la
-// fecha de un día entrenado). No toISOString(): de noche en UTC−3 ya sería mañana.
+// Fecha LOCAL de hoy (mismo reloj con que se autosetea la fecha de un día entrenado).
+// No toISOString(): de noche en UTC−3 ya sería mañana.
 export function hoyLocal(): string {
-  const d = new Date();
-  const mm = String(d.getMonth() + 1).padStart(2, "0");
-  const dd = String(d.getDate()).padStart(2, "0");
-  return `${d.getFullYear()}-${mm}-${dd}`;
+  return ahoraLocal().fecha;
 }
 
 interface FilaSemana {

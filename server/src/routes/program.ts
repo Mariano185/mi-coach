@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { db } from "../db.js";
 import { hoyLocal } from "../calendario.js";
+import { ahoraLocal } from "../reloj.js";
 import { validarObjetivo } from "../validacion/objetivo-nutricional.js";
 import type {
   NewProgramWeekInput,
@@ -20,17 +21,6 @@ export const programRouter = Router();
 
 // Nombre visible de un program_exercise: el de la tabla exercises, o el libre.
 const EX_NAME_SQL = "COALESCE(e.nombre, pe.nombre_libre)";
-
-// Fecha (YYYY-MM-DD) y hora (HH:MM:SS) locales del server, mismo formato que
-// date()/time() de SQLite con 'localtime'. Se calcula en JS para poder controlarla en tests.
-function ahoraLocal(): { fecha: string; hora: string } {
-  const d = new Date();
-  const p = (n: number) => String(n).padStart(2, "0");
-  return {
-    fecha: `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`,
-    hora: `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`,
-  };
-}
 
 // Ejercicios de un día con sus conteos de series (programadas/hechas). Compartido entre
 // GET /days/:id y POST /days/:id/exercises/reorder para no duplicar el SQL.
