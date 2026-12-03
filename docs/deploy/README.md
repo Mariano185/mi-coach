@@ -61,6 +61,8 @@ En el primer arranque el server:
 - genera la **coach API key** y la imprime **una sola vez** en el log. Guardala: es la que usa el coach (IA o humano) en el header `X-Coach-Key`. Para recuperarla: `journalctl -u mi-coach | grep coach_api_key`, o leerla de la tabla `settings`.
 - genera la **clave del dispositivo** (`device_api_key`) y la imprime una sola vez en el log. Es la del atajo de iOS que manda los Pasos diarios (header `X-Device-Key`) y solo autoriza `PUT /api/pasos`. Ver [`ATAJO-PASOS.md`](./ATAJO-PASOS.md).
 
+> **Zona horaria:** `Environment=TZ=...` en el service es la zona del atleta; con ella se autosetean fecha y horas del día entrenado. Si falta, el server usa `America/Argentina/Buenos_Aires`, no la del host. `systemd` usa la **copia** en `/etc/systemd/system/`: un `git pull` no la actualiza, así que si cambia `docs/deploy/mi-coach.service` hay que volver a copiarlo (o editar la copia) y correr `systemctl daemon-reload`.
+
 > **Cookie y HTTPS:** con `NODE_ENV=production` la cookie de sesión se marca `secure`, así que el login de browser necesita HTTPS (Tailscale Funnel, un reverse proxy con TLS, etc.). Si vas a usar la app solo por HTTP plano en tu LAN, quitá `Environment=NODE_ENV=production` del service.
 
 ## 5. Actualizar a una versión nueva
