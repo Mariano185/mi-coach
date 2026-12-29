@@ -8,6 +8,7 @@ import "./estilos/fuentes.css";
 import "./estilos/base.css";
 import "./estilos/marco.css";
 import "./estilos/piezas.css";
+import "./estilos/implemento.css";
 import "./estilos/ejercicio.css";
 import "./estilos/forge-fuentes.css";
 import "./estilos/forge.css";

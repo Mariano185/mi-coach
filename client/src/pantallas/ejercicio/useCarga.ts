@@ -20,18 +20,20 @@ export function proximaSinHacer(sets: SerieVista[], desde = -1): SerieVista | un
 
 /** El peso con el que arranca una serie sin hacer: lo que se usó en la anterior si pedía lo
  *  mismo, o el objetivo. */
-export function pesoInicial(sets: SerieVista[], s: SerieVista): number | null {
+export function pesoInicial({ sets, implemento }: EjercicioVisto, s: SerieVista): number | null {
   const anterior = sets[sets.indexOf(s) - 1];
-  return anterior && estaHecha(anterior) && anterior.target_peso === s.target_peso
-    ? anterior.real_peso
-    : s.target_peso;
+  if (anterior && estaHecha(anterior) && anterior.target_peso === s.target_peso) {
+    return anterior.real_peso;
+  }
+  // Con el peso del cuerpo, si no se pide lastre es 0: sin esto habría que escribirlo cada vez.
+  return s.target_peso ?? (implemento === "peso_corporal" ? 0 : null);
 }
 
-function aLaVista(sets: SerieVista[], s: SerieVista, sinGuardar: Cambios): Valores {
+function aLaVista(ej: EjercicioVisto, s: SerieVista, sinGuardar: Cambios): Valores {
   const v = { real_peso: s.real_peso, real_reps: s.real_reps, real_rpe: s.real_rpe, ...sinGuardar };
   // Con reps ya cargadas no se inventa el peso: falta y se tiene que notar.
   if (v.real_peso == null && s.real_reps == null && sinGuardar.real_peso === undefined) {
-    v.real_peso = pesoInicial(sets, s);
+    v.real_peso = pesoInicial(ej, s);
   }
   return v;
 }
@@ -44,7 +46,7 @@ export function useCarga(ej: EjercicioVisto, alTerminar: () => void) {
   const [vuelta, setVuelta] = useState(0);
 
   const serie = ej.sets.find((s) => s.id === elegida) ?? ej.sets[0];
-  const valores = aLaVista(ej.sets, serie, sinGuardar);
+  const valores = aLaVista(ej, serie, sinGuardar);
 
   const completa = (s: SerieVista) => estaHecha(s) && (s.real_rpe != null || !pideRpe(s, ej));
 

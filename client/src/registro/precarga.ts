@@ -43,6 +43,7 @@ async function precargar(cancelado: () => boolean): Promise<void> {
       for (const e of dia.exercises) {
         if (cancelado()) return;
         await bajar(swrKeys.programExercise(e.id));
+        if (id === ultima.id && e.exercise_id != null) await bajar(swrKeys.progresion(e.exercise_id));
       }
     }
   }

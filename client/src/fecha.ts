@@ -14,3 +14,15 @@ export function horaLocal(d: Date): string {
     .map((n) => String(n).padStart(2, "0"))
     .join(":");
 }
+
+// Días de calendario de `desde` a `hasta`. En UTC, para que un cambio de hora no sume ni reste.
+export const diasEntre = (desde: string, hasta: string): number =>
+  Math.round((Date.parse(hasta) - Date.parse(desde)) / 86_400_000);
+
+/** "hoy", "ayer", "hace 7 días", "hace 5 semanas". */
+export function hace(fecha: string, hoy = hoyLocal()): string {
+  const dias = diasEntre(fecha, hoy);
+  if (dias <= 0) return "hoy";
+  if (dias === 1) return "ayer";
+  return dias < 21 ? `hace ${dias} días` : `hace ${Math.round(dias / 7)} semanas`;
+}

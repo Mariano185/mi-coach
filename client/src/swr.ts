@@ -22,6 +22,8 @@ export const swrKeys = {
   mesociclo: (id: number) => `/api/mesociclos/${id}`,
   programDay: (id: number) => `/api/program/days/${id}`,
   programExercise: (id: number) => `/api/program/exercises/${id}`,
+  // Un año: "la última vez" de un ejercicio que se dejó de hacer puede estar lejos.
+  progresion: (exercise_id: number) => `/api/coach/progresion/${exercise_id}?dias=365`,
   stats: () => "/api/stats",
   exercises: () => "/api/exercises",
   trac: (fecha: string) => `/api/trac?fecha=${fecha}`,

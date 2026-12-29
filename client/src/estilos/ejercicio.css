@@ -68,9 +68,15 @@
   .serie { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 420px); min-height: 100dvh; }
   .serie__tarima { display: flex; flex-direction: column; padding: 26px 40px 34px; }
   .serie__tarima > * { width: 100%; max-width: 640px; margin-inline: auto; }
-  .serie__titulo { margin-bottom: 40px; }
+  .serie__titulo { margin-bottom: 26px; }
+  /* La barra llega a los dos bordes; lo demás queda en una columna. */
+  .serie__tarima > .implemento { max-width: none; }
   .serie__titulo h1 { font-size: 34px; }
   .serie__elegir { margin-top: 24px; }
   .serie__dos { margin-top: 18px; }
   .serie__lado { padding: 26px 26px 40px; }
 }
+
+/* ---------- La última vez ---------- */
+.ultima { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.ultima b { color: var(--texto); }

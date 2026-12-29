@@ -59,7 +59,7 @@ describe("lo que se ve al entrar", () => {
   });
 
   it("sin objetivos numéricos muestra los textos del coach", async () => {
-    servidor.textos = { reps_text: "3×8-12", carga_text: "liviano", rpe_text: "7-8" };
+    servidor.pide = { reps_text: "3×8-12", carga_text: "liviano", rpe_text: "7-8" };
     for (const s of servidor.series) Object.assign(s, { target_peso: null, target_reps: null, target_rpe: null });
     await abrirApp(RUTAS.banca);
     expect(screen.getByText(/Serie 1 de 3\. Objetivo: 3×8-12, liviano, RPE 7-8/)).toBeTruthy();
@@ -188,7 +188,7 @@ describe("pasa sola a la que sigue", () => {
   });
 
   it("si no lo pidió, alcanza con peso y reps", async () => {
-    servidor.textos = { rpe_text: "-" };
+    servidor.pide = { rpe_text: "-" };
     for (const s of servidor.series) s.target_rpe = null;
     await abrirApp(RUTAS.banca);
     await escribir(REPS, "5");
@@ -259,6 +259,78 @@ describe("pasa sola a la que sigue", () => {
     await escribir(RPE, "8");
     await avanzar(1_500);
     expect(window.location.pathname).toBe(RUTAS.dia);
+  });
+});
+
+describe("la carga", () => {
+  const pedir = (peso: number | null) => {
+    for (const s of servidor.series) s.target_peso = peso;
+  };
+
+  it.each([
+    ["barra recta", { implemento: "barra", barra_kg: 20 }, "105"],
+    ["barra W", { implemento: "barra", barra_kg: null }, "101,25"],
+    ["mancuerna", { implemento: "mancuerna", barra_kg: null }, "101"],
+    ["polea", { implemento: "polea", barra_kg: null }, "101,25"],
+    ["nombre libre", { implemento: null, barra_kg: null }, "101,25"],
+  ])("%s: + sube lo mínimo que se puede", async (_, pide, esperado) => {
+    servidor.pide = pide;
+    await abrirApp(RUTAS.banca);
+    tocar("Subir peso, kg");
+    expect(campo(PESO).value).toBe(esperado);
+  });
+
+  it("en barra recta dice los discos por lado; si el peso no se arma, solo el peso", async () => {
+    pedir(145);
+    await abrirApp(RUTAS.banca);
+    expect(screen.getByText("20 + 20 + 20 + 2,5 por lado")).toBeTruthy();
+    await escribir(PESO, "142,5");
+    expect(screen.queryByText(/por lado/)).toBeNull();
+    expect(campo(PESO).value).toBe("142,5");
+  });
+
+  it("sin el peso de la barra no hay discos", async () => {
+    servidor.pide = { barra_kg: null };
+    await abrirApp(RUTAS.banca);
+    expect(screen.queryByText(/por lado|Barra sola/)).toBeNull();
+  });
+
+  it("con el peso del cuerpo, sin lastre pedido arranca en 0", async () => {
+    servidor.pide = { implemento: "peso_corporal", barra_kg: null };
+    pedir(null);
+    await abrirApp(RUTAS.banca);
+    expect(campo("Lastre, kg").value).toBe("0");
+    await escribir(REPS, "8");
+    expect(enServidor(1)).toEqual({ real_peso: 0, real_reps: 8, real_rpe: null });
+  });
+});
+
+describe("la última vez", () => {
+  const serie = (day_id: number, peso_kg: number) => ({ day_id, peso_kg, reps: 5, rpe: 8 });
+  const bloque = () => screen.queryByText(/La última vez/)?.parentElement?.textContent;
+
+  it("muestra la sesión anterior, sin contar el día que se está mirando ni los de después", async () => {
+    servidor.sesiones = [
+      { fecha: "2026-12-15", series: [serie(8, 90)] },
+      { fecha: "2026-12-22", series: [serie(9, 95), serie(9, 92.5)] },
+      { fecha: "2026-12-29", series: [serie(2, 100)] },
+      { fecha: "2027-01-05", series: [serie(10, 105)] },
+    ];
+    await abrirApp(RUTAS.banca);
+    expect(bloque()).toBe("La última vez, hace 7 días95 × 5 @892,5 × 5 @8");
+  });
+
+  it("no aparece si no hay historial", async () => {
+    servidor.sesiones = [{ fecha: "2026-12-29", series: [serie(2, 100)] }];
+    await abrirApp(RUTAS.banca);
+    expect(bloque()).toBeUndefined();
+  });
+
+  it("no aparece en un ejercicio de nombre libre", async () => {
+    servidor.sesiones = [{ fecha: "2026-12-22", series: [serie(9, 95)] }];
+    servidor.pide = { exercise_id: null };
+    await abrirApp(RUTAS.banca);
+    expect(bloque()).toBeUndefined();
   });
 });
 

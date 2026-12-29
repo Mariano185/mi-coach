@@ -12,11 +12,12 @@ const conAlgo = (t: string | null): string | null => {
 /** Lo que pidió el coach, para leer: "100 kg × 5 a RPE 8", o sus textos donde no puso números. */
 export function textoObjetivo(s: Numeros, ej: Textos): string {
   const rpe = s.target_rpe != null ? num(s.target_rpe) : conAlgo(ej.rpe_text);
-  if (s.target_peso != null && s.target_reps != null) {
+  // Un peso 0 es "con el peso del cuerpo": lo dice mejor el texto del coach.
+  if (s.target_peso && s.target_reps != null) {
     return `${num(s.target_peso)} kg × ${s.target_reps}${rpe ? ` a RPE ${rpe}` : ""}`;
   }
   const reps = s.target_reps != null ? `${s.target_reps} reps` : conAlgo(ej.reps_text);
-  const carga = s.target_peso != null ? `${num(s.target_peso)} kg` : conAlgo(ej.carga_text);
+  const carga = s.target_peso ? `${num(s.target_peso)} kg` : conAlgo(ej.carga_text);
   return [reps, carga, rpe && `RPE ${rpe}`].filter(Boolean).join(", ") || "sin objetivo";
 }
 
@@ -40,7 +41,7 @@ export const rpeInicial = (s: Numeros, ej: Textos): number | null =>
 export function objetivoCorto(s: Numeros, ej: Textos): { principal: string; rpe: string | null } {
   if (s.target_reps == null) return { principal: conAlgo(ej.reps_text) ?? "—", rpe: null };
   return {
-    principal: `${s.target_peso != null ? `${num(s.target_peso)} × ` : ""}${s.target_reps}`,
+    principal: `${s.target_peso ? `${num(s.target_peso)} × ` : ""}${s.target_reps}`,
     rpe: s.target_rpe != null ? num(s.target_rpe) : null,
   };
 }

@@ -24,7 +24,8 @@ export function motivoSinE1rm(s: SerieReal): { corto: string; largo: string } | 
 export const CONFIANZA_BAJA = "Confianza baja, por ser RPE menor a 7: no cuenta para tu mejor e1RM";
 
 export function E1rm({ serie }: { serie: SerieReal }) {
-  if (serie.e1rm != null) {
+  // Con el peso del cuerpo y sin lastre la cuenta da 0: no dice nada.
+  if (serie.e1rm) {
     return serie.e1rm_confianza === "baja" ? (
       <span className="e1rm e1rm--baja" title={CONFIANZA_BAJA}>
         {num(serie.e1rm, 1)} <em>baja</em>

@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import { rutas } from "../../marco/rutas";
 import { Enlace, reducido, useIr } from "../../marco/transicion";
 import { num } from "../../numero";
+import { Dial } from "../../piezas/Dial";
 import { avisar } from "../../piezas/avisar";
 import { CONFIANZA_BAJA, E1rm, motivoSinE1rm } from "../../piezas/E1rm";
 import { Icono } from "../../piezas/Icono";
@@ -14,6 +15,7 @@ import { EstadoGuardado } from "../../registro/EstadoGuardado";
 import { useDia, useEjercicio } from "../../registro/lecturas";
 import type { EjercicioVisto, SerieVista } from "../../registro/superponer";
 import type { ProgramDayDetail, ProgramExerciseCard } from "../../types";
+import { Carga, pasoDePeso } from "./Carga";
 import {
   objetivoCorto,
   pideRpe,
@@ -23,9 +25,8 @@ import {
   rpeInicial,
   textoObjetivo,
 } from "./objetivo";
+import { UltimaVez } from "./UltimaVez";
 import { estaHecha, useCarga } from "./useCarga";
-
-const PASO_PESO = 2.5;
 
 export function Ejercicio() {
   const { exerciseId } = useParams();
@@ -63,6 +64,9 @@ function EnDetalle({ ej, dia }: { ej: EjercicioVisto; dia: ProgramDayDetail | un
   );
   const alLado = (
     <>
+      {ej.exercise_id != null && dia ? (
+        <UltimaVez exercise_id={ej.exercise_id} day_id={dia.id} fecha={dia.fecha} />
+      ) : null}
       {ej.notas ? (
         <section className="bloque">
           <h2 className="bloque__titulo">Notas del coach</h2>
@@ -114,6 +118,11 @@ function Series({
     }
   );
 
+  const kg = valores.real_peso ?? 0;
+  const paso = pasoDePeso(ej);
+  // Hasta dónde llega la regla: con margen sobre lo pedido y sobre lo que se haya escrito.
+  const maximo = Math.max(100, (serie.target_peso ?? 0) * 2, kg);
+
   const sigue = ej.sets.every(estaHecha) ? siguiente(dia, ej.id) : undefined;
   const conAlgo = serie.real_reps != null || serie.real_rpe != null || serie.real_peso != null;
   const campo = (cual: "real_peso" | "real_reps" | "real_rpe") => ({
@@ -142,17 +151,19 @@ function Series({
           </p>
         </div>
 
+        <Carga ej={ej} kg={kg} objetivo={serie.target_peso} />
         <Paso
           {...campo("real_peso")}
           grande
-          etiqueta="Peso, kg"
-          paso={PASO_PESO}
+          etiqueta={ej.implemento === "peso_corporal" ? "Lastre, kg" : "Peso, kg"}
+          paso={paso}
           min={0}
           max={999}
           inicial={serie.target_peso}
           rango="El peso va de 0 a 999 kg"
           onEnter={() => reps.current?.focus()}
         />
+        <Dial valor={kg} paso={paso} max={maximo} onCambio={(v) => cambiar("real_peso", v, true)} />
 
         <div className="serie__elegir" role="group" aria-label="Elegir serie">
           {ej.sets.map((s) => (
@@ -259,7 +270,7 @@ function Estado({ serie, pideRpe }: { serie: SerieVista; pideRpe: boolean }) {
     if (serie.real_rpe != null) return "Faltan las reps.";
     return pideRpe ? "Cargá las reps y el RPE que hiciste." : "Cargá las reps que hiciste.";
   }
-  if (serie.e1rm == null) {
+  if (!serie.e1rm) {
     const motivo = motivoSinE1rm(serie);
     return motivo ? `Anotada. ${motivo.largo}.` : "Anotada.";
   }
@@ -345,7 +356,8 @@ function Real({ s }: { s: SerieVista }) {
   return (
     <>
       <b>
-        {num(s.real_peso)} × {s.real_reps}
+        {s.real_peso ? `${num(s.real_peso)} × ` : ""}
+        {s.real_reps}
       </b>{" "}
       {rpe}
     </>
