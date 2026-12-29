@@ -119,7 +119,11 @@ Usá `?dias=56` si querés más historial. El JSON incluye:
   serie todavía no esté completa; abrir el día para mirarlo no lo fecha — no hay paso manual de "registrar" (ese
   concepto ya no existe). La `hora_fin` también se completa sola: es la hora de la última serie
   completada ese mismo día (si el atleta carga series de un día viejo, no se toca), así que
-  `duracion_min` ≈ primera → última serie, sin contar el warmup previo. **Usalo
+  `duracion_min` ≈ primera → última serie, sin contar el warmup previo. Si entrenó sin
+  señal, las series llegan más tarde pero con el momento en que las cargó: fecha y horas son las del
+  entrenamiento, no las del envío. Hasta que el atleta vuelve a abrir la app con conexión no las vas
+  a ver, así que un día que falta o quedó a medias puede ser eso: preguntale antes de concluir que no
+  entrenó. **Usalo
   para analizar frecuencia real:** días consecutivos sin descanso, sesiones muy largas, horarios
   irregulares → todas señales de fatiga o adherencia. Ej: 3+ días seguidos o duraciones que se
   alargan progresivamente sugieren bajar volumen o intercalar descanso.
@@ -285,12 +289,12 @@ la library; `200` con `sesiones: []` y la metadata del ejercicio si existe pero 
 
 Cada ejercicio tiene **dos niveles de prescripción**:
 
-**Nivel ejercicio** — se muestra como resumen en la card del día y como fallback de la columna "Carga sugerida":
+**Nivel ejercicio** — se muestra como resumen en la pantalla del día y como fallback del objetivo de cada serie:
 - `reps_text` — string libre de resumen, ej. `"6-8"` o `"3×5"`
 - `carga_text` — string libre, ej. `"~82.5 kg"` o `"~70% 1RM"`
 - `rpe_text` — string libre, ej. `"7-8"`
 
-**Nivel serie** — se muestra en la pestaña **Objetivo** del ejercicio, una fila por serie:
+**Nivel serie** — se muestra en la pantalla del ejercicio, junto a lo que el atleta carga en esa serie:
 - `target_reps` — número entero, la meta de reps de esa serie concreta
 - `target_rpe` — número decimal, el RPE objetivo de esa serie concreta
 - `target_peso` — número (kg), la **carga objetivo de esa serie concreta**

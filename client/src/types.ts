@@ -66,6 +66,7 @@ export interface ExerciseDetalle extends Exercise {
   transferencia: number | null;
   proposito: string | null;
   implemento: string | null;
+  barra_kg: number | null; // barra vacía; solo en barra recta, null = no mostrar discos
   angulo_grados: number | null;
   agarre: string | null;
   postura: string | null;
@@ -117,6 +118,7 @@ export interface NewExerciseInput {
   transferencia?: number | null;
   proposito?: string | null;
   implemento: string;
+  barra_kg?: number | null;
   angulo_grados?: number | null;
   agarre?: string | null;
   postura?: string | null;
@@ -248,6 +250,13 @@ export interface ProgramWeek extends ObjetivoNutricionalSemana {
   mesociclo_id: number | null;
 }
 
+/** GET /program/weeks?avance=1 */
+export interface ProgramWeekConAvance extends ProgramWeek {
+  n_series: number;
+  n_series_hechas: number;
+  series_hechas_ids: number[];
+}
+
 export interface ProgramDayCard {
   id: number;
   week_id: number;
@@ -263,6 +272,7 @@ export interface ProgramDayCard {
   n_ejercicios: number;
   n_series: number;
   n_series_hechas: number;
+  series_hechas_ids: number[]; // cuáles son las hechas (ver registro de series en el client)
 }
 
 export interface ProgramWeekDetail extends ProgramWeek {
@@ -284,6 +294,7 @@ export interface ProgramExerciseCard {
   rastrea_e1rm: 0 | 1;
   n_series: number;
   n_series_hechas: number;
+  series_hechas_ids: number[]; // cuáles son las hechas (ver registro de series en el client)
 }
 
 export interface ProgramDayDetail {
@@ -346,8 +357,37 @@ export interface ProgramExerciseDetail {
   nombre: string;
   rastrea_e1rm: 0 | 1;
   dia: number;
+  week_id: number;
+  implemento: string | null; // null en los de nombre libre
+  barra_kg: number | null; // ver ExerciseDetalle
   tipo: string | null;
   sets: ProgramSet[];
+}
+
+/** Lo que PATCH /program/sets/:id suma a la serie. Récord: ver GLOSSARY.md. */
+export interface RecordDeSerie {
+  es_record: boolean;
+  /** Mejor e1RM de confianza alta del ejercicio sin contar esta serie. null si no compite por un
+   *  Récord (otro ejercicio, sin e1RM de confianza alta) o si no hay otra con qué comparar. */
+  mejor_e1rm_anterior: number | null;
+}
+
+/** GET /program/hoy */
+export interface DiaQueToca {
+  fecha: string; // hoy, en la zona del atleta
+  week_id: number | null; // última semana creada
+  day_id: number | null; // null: no quedan días sin empezar
+}
+
+// GET /program/days/:id/resumen
+export interface ResumenDia {
+  day_id: number;
+  n_series: number;
+  n_series_hechas: number;
+  duracion_min: number | null; // null si falta la hora de inicio o la de fin
+  tonelaje: number;
+  /** Récords que siguen vigentes: si después se superó, ya no está acá. */
+  records: Array<{ exercise_id: number; nombre: string; e1rm: number; anterior: number }>;
 }
 
 export interface UpdateProgramSetInput {
@@ -356,6 +396,7 @@ export interface UpdateProgramSetInput {
   real_rpe?: number | null;
   hecha?: boolean;
   notas?: string | null;
+  cargada_en?: string | null; // ISO 8601 con zona: cuándo se cargó, si se envía más tarde (ADR 0004)
 }
 
 export interface BasicE1rm {
@@ -463,6 +504,9 @@ export interface NutricionDia {
   pasos: PasosDiarios | null; // solo lectura: los manda el atajo de iOS
 }
 
+// Fila de GET /api/nutricion/rango?desde=&hasta= — una por fecha, cargada o no.
+export type NutricionRangoDia = Pick<NutricionDia, "fecha" | "ingesta" | "objetivo">;
+
 // === Pasos diarios: total de una fecha según Apple Health, los manda un atajo de iOS ===
 // Una fila por fecha; un envío nuevo para la misma fecha la corrige.
 export interface PasosDiarios {
@@ -481,3 +525,58 @@ export interface UpsertPasosDiariosInput {
 
 // Fila del bloque `pasos_diarios` de GET /coach/analisis (solo fechas que llegaron).
 export type PasosDiariosAnalisis = Pick<PasosDiarios, "fecha" | "pasos">;
+
+// === Coach (GET /coach/progresion/:exercise_id) ===
+// La historia de UN ejercicio de la library, sesión por sesión. A diferencia de
+// ProgresionBasico (bloque de /analisis, limitado a rastrea_e1rm = 1 y con una fila
+// por combinación de carga), este cubre CUALQUIER ejercicio y anida las series dentro
+// de su sesión — la lista `sesiones` en orden ascendente ES la curva de progresión.
+
+export interface ProgresionEjercicioSerie {
+  day_id: number; // el program_day del que salió: dos days distintos pueden compartir sesión
+  n_serie: number;
+  peso_kg: number;
+  reps: number;
+  rpe: number | null;
+  rir: number | null; // derivado en la vista: MAX(0, ROUND(10 - real_rpe))
+  e1rm: number | null; // de v_program_sets_e1rm, nunca recalculado. null = sin e1RM
+  e1rm_confianza: E1rmConfianza | null;
+  tonelaje: number; // idem: real_peso * real_reps
+}
+
+// Una sesión = un DÍA CALENDARIO de ese ejercicio. El mismo ejercicio prescrito dos
+// veces en el mismo día se fusiona acá en una sola sesión (por eso day_ids es array).
+export interface ProgresionEjercicioSesion {
+  fecha: string; // YYYY-MM-DD. Nunca null: se filtran los días sin fecha.
+  day_ids: number[]; // >1 elemento = hubo fusión de dos program_days
+  n_series: number; // series completadas (hecha=1 con peso Y reps)
+  /** Máximo e1RM de confianza alta de la sesión (null si no hubo ninguno). OJO:
+   *  mejor_e1rm y mejor_tonelaje son máximos INDEPENDIENTES — pueden venir de series
+   *  distintas. No son "la mejor serie". */
+  mejor_e1rm: number | null;
+  mejor_tonelaje: number;
+  tonelaje_total: number; // volumen real de la sesión (suma, no máximo)
+  rpe_min: number | null; // null si ninguna serie registró RPE
+  rpe_max: number | null;
+  series: ProgresionEjercicioSerie[];
+}
+
+export interface ProgresionEjercicio {
+  ventana_dias: number;
+  ejercicio: {
+    id: number;
+    nombre: string;
+    categoria: string;
+    mecanica: string | null;
+    implemento: string | null;
+    patron: string | null;
+    /** 1 = movimiento de competencia; su progresión YA está en progresion_basicos
+     *  de /analisis. 0 = accesorio, que es el caso para el que existe este endpoint. */
+    rastrea_e1rm: 0 | 1;
+  };
+  n_sesiones: number;
+  /** Orden ASCENDENTE por fecha (la más vieja primero): se lee como una curva.
+   *  Vacío = el ejercicio existe pero no se entrenó DENTRO DE LA VENTANA (no
+   *  necesariamente "nunca") — subí ?dias para descartar lo segundo. */
+  sesiones: ProgresionEjercicioSesion[];
+}

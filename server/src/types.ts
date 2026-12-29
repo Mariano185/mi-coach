@@ -67,6 +67,7 @@ export interface ExerciseDetalle extends Exercise {
   transferencia: number | null;
   proposito: string | null;
   implemento: string | null;
+  barra_kg: number | null; // barra vacía; solo en barra recta, null = no mostrar discos
   angulo_grados: number | null;
   agarre: string | null;
   postura: string | null;
@@ -118,6 +119,7 @@ export interface NewExerciseInput {
   transferencia?: number | null;
   proposito?: string | null;
   implemento: string;
+  barra_kg?: number | null;
   angulo_grados?: number | null;
   agarre?: string | null;
   postura?: string | null;
@@ -249,6 +251,13 @@ export interface ProgramWeek extends ObjetivoNutricionalSemana {
   mesociclo_id: number | null;
 }
 
+/** GET /program/weeks?avance=1 */
+export interface ProgramWeekConAvance extends ProgramWeek {
+  n_series: number;
+  n_series_hechas: number;
+  series_hechas_ids: number[];
+}
+
 export interface ProgramDay {
   id: number;
   week_id: number;
@@ -302,6 +311,7 @@ export interface ProgramDayCard extends ProgramDay {
   n_ejercicios: number;
   n_series: number;
   n_series_hechas: number;
+  series_hechas_ids: number[]; // cuáles son las hechas (ver registro de series en el client)
 }
 
 export interface ProgramWeekDetail extends ProgramWeek {
@@ -313,6 +323,7 @@ export interface ProgramExerciseCard extends ProgramExercise {
   rastrea_e1rm: 0 | 1;
   n_series: number;
   n_series_hechas: number;
+  series_hechas_ids: number[]; // cuáles son las hechas (ver registro de series en el client)
 }
 
 export interface ProgramDayDetail extends ProgramDay {
@@ -325,10 +336,39 @@ export interface ProgramExerciseDetail extends ProgramExercise {
   nombre: string;
   rastrea_e1rm: 0 | 1;
   dia: number;
+  week_id: number;
+  implemento: string | null; // null en los de nombre libre
+  barra_kg: number | null; // ver ExerciseDetalle
   tipo: string | null;
   // e1rm: de v_program_sets_e1rm (RPE + tabla RTS). null sin RPE, con RPE < 5 o si
   // proyecta > 10 reps al fallo.
   sets: Array<ProgramSet & { e1rm: number | null; e1rm_confianza: E1rmConfianza | null; tonelaje: number | null }>;
+}
+
+/** Lo que PATCH /program/sets/:id suma a la serie. Récord: ver GLOSSARY.md. */
+export interface RecordDeSerie {
+  es_record: boolean;
+  /** Mejor e1RM de confianza alta del ejercicio sin contar esta serie. null si no compite por un
+   *  Récord (otro ejercicio, sin e1RM de confianza alta) o si no hay otra con qué comparar. */
+  mejor_e1rm_anterior: number | null;
+}
+
+/** GET /program/hoy */
+export interface DiaQueToca {
+  fecha: string; // hoy, en la zona del atleta
+  week_id: number | null; // última semana creada
+  day_id: number | null; // null: no quedan días sin empezar
+}
+
+// GET /program/days/:id/resumen
+export interface ResumenDia {
+  day_id: number;
+  n_series: number;
+  n_series_hechas: number;
+  duracion_min: number | null; // null si falta la hora de inicio o la de fin
+  tonelaje: number;
+  /** Récords que siguen vigentes: si después se superó, ya no está acá. */
+  records: Array<{ exercise_id: number; nombre: string; e1rm: number; anterior: number }>;
 }
 
 // Inputs
@@ -338,6 +378,7 @@ export interface UpdateProgramSetInput {
   real_rpe?: number | null;
   hecha?: boolean;
   notas?: string | null;
+  cargada_en?: string | null; // ISO 8601 con zona: cuándo se cargó, si se envía más tarde (ADR 0004)
 }
 
 export interface NewProgramWeekInput {
@@ -459,6 +500,9 @@ export interface NutricionDia {
   objetivo: ObjetivoNutricional | null;
   pasos: PasosDiarios | null; // solo lectura: los manda el atajo de iOS
 }
+
+// Fila de GET /api/nutricion/rango?desde=&hasta= — una por fecha, cargada o no.
+export type NutricionRangoDia = Pick<NutricionDia, "fecha" | "ingesta" | "objetivo">;
 
 // Fila del bloque `ingesta_diaria` de GET /coach/analisis (solo fechas cargadas), con el
 // objetivo que regía ese día (null si todavía no había ninguno).

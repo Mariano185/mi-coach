@@ -31,6 +31,7 @@ function normalizarSeed(ej: SeedEjercicio): EjercicioNormalizado {
     transferencia: ej.transferencia ?? null,
     proposito: ej.proposito ?? null,
     implemento: ej.implemento,
+    barra_kg: ej.barra_kg ?? null,
     mecanica: ej.mecanica,
     fuerza: ej.fuerza,
     sesgo_longitud: ej.sesgo_longitud,

@@ -59,6 +59,9 @@ export type SeedEjercicio = {
     | "peso_corporal"
     | "banda"
     | "kettlebell";
+  /** Peso de la barra vacía. Solo en barra recta, la única que se arma con discos por lado:
+   *  vacío (W, trap bar, Meadows, Smith y lo demás) significa "no mostrar discos". */
+  barra_kg?: number;
   angulo_grados?: number;
   agarre?: string;
   postura?: string;

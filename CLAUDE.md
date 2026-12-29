@@ -15,7 +15,7 @@
 App single-user, local-first, para registrar y programar entrenamientos de powerbuilding.
 El coach prescribe semanas estructuradas (objetivo); el atleta completa pesos/reps/RPE reales
 en la UI. Los días entrenados se derivan solos: un día cuenta como entrenado apenas tiene una serie
-real completa (fecha/hora se autosetean). Dashboard/Stats y el análisis del coach leen de ahí.
+real completa (fecha/hora se autosetean). Hoy, el resumen del día y el análisis del coach leen de ahí.
 
 ## Stack
 
@@ -34,17 +34,18 @@ mi-coach/
 │                 seed/   enciclopedia de ejercicios (músculos, patrones, ejercicios)
 │                 validacion/  validadores compartidos (fecha, ejercicio, objetivo nutricional)
 │                 test/   (vitest + supertest, DB en memoria)
-├── client/src/   App.tsx · api.ts · swr.ts · types.ts · main.tsx · styles.css
-│                 pages/{Dashboard,Nutricion,Cuerpo,Programs,Trac,Login}.tsx
-│                 pages/program/{WeekView,DayView,ExerciseView}.tsx
-│                 components/{BottomNav,Toast,TrendChart,CoachNotes,E1rmValor,Expandable,
-│                             OfflineBanner,UpdatePrompt,icons}.tsx
-│                 constants/{trac,cuerpo}.ts
-├── docs/adr/     decisiones de arquitectura (enciclopedia, e1RM RTS, dos relojes)
+├── client/src/   App.tsx · api.ts · swr.ts · types.ts · tema.ts · main.tsx
+│                 marco/      rutas, navegación, avisos, sesión, transiciones
+│                 pantallas/  hoy/ · Programa · Dia · ejercicio/ · Resumen · nutricion/ · cuerpo/ · Ingreso
+│                 hojas/      Trac, ingesta, registro corporal, historial de un básico, ajustes
+│                 piezas/     componentes compartidos (Implemento, Dial, Cinta, Linea, Paso…)
+│                 registro/   series pendientes, envío y lecturas (ADR 0004)
+│                 estilos/    base.css (variables y temas) + uno por pantalla
+│                 test/       server simulado en el borde HTTP y ayudas
+├── docs/adr/     decisiones de arquitectura (enciclopedia, e1RM RTS, dos relojes, series sin señal)
 ├── docs/deploy/  mi-coach.service · README.md (deploy genérico) · TAILSCALE.md (acceso remoto)
 │                 ATAJO-PASOS.md (atajo de iOS que manda los Pasos diarios)
-├── docs/agents/  issue tracker, triage labels, domain docs (meta-docs para skills)
-└── .claude/memory/ notas históricas de proyecto para el agente
+└── docs/agents/  issue tracker, triage labels, domain docs (meta-docs para skills)
 ```
 
 ## Correr local (dev)
@@ -54,7 +55,7 @@ npm install        # raíz — instala ambos workspaces
 npm run dev        # server :3001 + client :5173 (concurrently)
 npm run build      # tsc server + vite build client
 npm run serve      # node server/dist/index.js (modo prod, sirve SPA + API en :3001)
-npm test --workspace server   # tests de API
+npm test           # tests de la API (server) y de las pantallas (client)
 ```
 
 En **producción**, un solo proceso Express sirve la API en `/api/*` y el `client/dist`
@@ -77,8 +78,8 @@ Cascadas `ON DELETE CASCADE` week→day→exercise→set.
 
 **Resto:**
 - `exercises` — enciclopedia de ejercicios (ADR 0001, seed en `server/src/seed/`): identidad de la
-  variante (`patron_id`, `ejercicio_padre_id`, implemento, agarre…), costos y `rastrea_e1rm=1` para
-  los movimientos de competencia (reemplazó a `es_basico`, que se dropea en la migración).
+  variante (`patron_id`, `ejercicio_padre_id`, implemento, agarre…), `barra_kg` (barra vacía, solo en barra recta; vacío = no mostrar discos),
+  costos y `rastrea_e1rm=1` para los movimientos de competencia (reemplazó a `es_basico`, que se dropea en la migración).
 - `musculos` · `patrones` · `ejercicio_musculos` — músculos por ejercicio con `rol`
   (agonista/sinergista/estabilizador) y `fraccion_volumen`; alimentan `v_volumen_por_musculo`.
 - `registro_corporal` — Registro corporal: `fecha` (UNIQUE), `peso_kg`, Perímetros opcionales
@@ -118,14 +119,20 @@ Tabla completa de endpoints en el `README.md` (raíz). Resumen de lo no obvio:
 - **`PATCH /program/sets/:id`** — completa/edita `real_*` de una serie; deriva `hecha` y, si
   la serie queda con algún valor real (peso, reps o RPE, aunque no esté hecha), autosetea
   `fecha`/`hora_inicio` del día (`COALESCE`, no pisa valores). El client no precarga la fecha:
-  un día sin fecha muestra el input vacío y DayView solo guarda fecha/horas si cambiaron.
+  un día sin fecha muestra el input vacío y la pantalla del día solo guarda fecha/horas si cambiaron.
   Si la serie **recién** pasa a hecha y el día es hoy, `hora_fin` = hora actual (= última serie),
   así sale `duracion_min` en `/coach/analisis`; días viejos o editar una serie ya hecha no la tocan.
   "Ahora" sale de `ahoraLocal()` (`server/src/reloj.ts`): fecha/hora en la zona del atleta
   (`TZ`, default `America/Argentina/Buenos_Aires`) vía `Intl`, **no** la zona del host; lee
   `new Date()`, así que se fija en tests con fake timers (vitest corre con `TZ` de Argentina).
+  Con `cargada_en` (opcional, ISO 8601 con zona) el "ahora" es ese instante: lo manda el
+  teléfono porque puede enviar la serie más tarde (ADR 0004). Futuro = ahora; mal formado = `400`.
+  La respuesta dice si la serie es **Récord** (`es_record`, `mejor_e1rm_anterior`; reglas en `server/src/sesion.ts`).
   Esto **reemplaza** al viejo botón "Registrar día": no existe más `POST /days/:id/complete`.
 - **`PATCH /program/sets/:id/target`** — el coach corrige la prescripción (`target_*`) sin tocar lo real.
+- **`GET /program/hoy`** — Día que toca (GLOSSARY.md) y última semana creada. `GET /program/weeks?avance=1` suma series programadas y hechas.
+- **`GET /nutricion/rango?desde=&hasta=`** — una fila por fecha con ingesta y objetivo vigente (ADR 0003).
+- **`GET /program/days/:id/resumen`** — cierre del día: series, duración, tonelaje y Récords que siguen vigentes.
 - **`GET /coach/analisis?dias=42`** — todo lo que el coach necesita en un JSON: e1RM, progresión,
   RPE, peso corporal, volumen por músculo (`v_volumen_por_musculo`), sesiones realizadas, Trac reciente, Ingesta diaria,
   Pasos diarios (`pasos_diarios`: solo las fechas que llegaron), library, mesociclos.
@@ -134,8 +141,8 @@ Tabla completa de endpoints en el `README.md` (raíz). Resumen de lo no obvio:
 - Semanas/días/ejercicios tienen PATCH de merge parcial (solo pisa campos presentes en el body) y
   DELETE con cascade.
 
-**Flujo de registro:** UI edita `program_sets` reales (PATCH con autosave debounced) → el día
-cuenta como entrenado automáticamente y se consulta en Programas. No hay paso manual de registro.
+**Flujo de registro:** UI edita `program_sets` reales (autosave, ver "Registro de series") → el día
+cuenta como entrenado automáticamente y se consulta en Programa. No hay paso manual de registro.
 
 ---
 
@@ -184,10 +191,23 @@ opcional con Tailscale Funnel: `docs/deploy/TAILSCALE.md`. Atajo de iOS para los
 - **e1RM siempre desde la vista** `v_program_sets_e1rm` (RPE + tabla RTS, con `e1rm_confianza`),
   nunca recalculado a mano en JS/SQL ad-hoc. "Mejor e1RM" y tendencia filtran
   `e1rm_confianza = 'alta'`.
+- **Registro de series** (`client/src/registro/`, ADR 0004): las pantallas nunca llaman a la API de
+  series. Escriben con `guardarSerie()` y leen con los hooks de `lecturas.ts`, que superponen a lo
+  leído lo que está solo en el teléfono (series, avance del día y de la semana). La cola vive en
+  `localStorage`, se envía en orden y no junta cambios. Una serie sin confirmar no tiene e1RM.
 - Imports ESM con extensión `.js` en el server (TS compila a ESM).
 - Tipos compartidos espejados en `server/src/types.ts` y `client/src/types.ts` (mantener en sync).
-- Frontend: tema "Forge" (lima `#c8f54a`, Oswald display) en `client/src/styles.css`. Drill-down semana→día→ejercicio con tabs OBJETIVO/REAL.
-- Para mejorar UI usar las skills en `.claude/skills/`.
+- **Estilos**: CSS plano en `client/src/estilos/`, sin estilos en línea salvo valores calculados. Colores,
+  sombras y curvas son variables de `base.css`, con sus dos temas (`data-tema` en `<html>`, `tema.ts`);
+  la `.tarima` (donde se ve la barra) es siempre oscura. Una sola fuente variable (Mona Sans).
+  Teléfono primero; escritorio desde 900 px. Los campos llevan 16 px o más: con menos, iOS hace zoom.
+- **Navegación**: direcciones solo en `marco/rutas.ts` (traduce las viejas); se cambia de pantalla con
+  `Enlace`/`useIr` (`marco/transicion.tsx`), que animan y respetan movimiento reducido. Las hojas viven en
+  la dirección (`?hoja=trac:2026-12-29`, `useHoja`), así que volver atrás las cierra.
+- **Formularios en hojas**: guardan solo lo que la persona tocó sobre lo último leído, no se habilitan hasta
+  haber leído lo guardado y muestran la falla en el pie sin perder lo escrito. Todo menos las series necesita conexión.
+- **Números y fechas** se muestran con `numero.ts` (coma decimal) y `fecha.ts` (fecha local, nunca UTC).
+- **Tests del client**: abren la app entera (`abrirApp`) contra `test/servidor.ts`, que solo reemplaza `fetch`.
 
 ## Agent skills
 

@@ -34,7 +34,7 @@ export interface Calendario {
   objetivoEn(fecha: string): ObjetivoNutricional | null;
 }
 
-function diaSiguiente(fecha: string): string {
+export function diaSiguiente(fecha: string): string {
   const d = new Date(`${fecha}T00:00:00Z`);
   d.setUTCDate(d.getUTCDate() + 1);
   return d.toISOString().slice(0, 10);

@@ -2,6 +2,8 @@ import { Router } from "express";
 import { db } from "../db.js";
 import { hoyLocal } from "../calendario.js";
 import { ahoraLocal } from "../reloj.js";
+import { diaQueToca, recordDeSerie, resumenDelDia } from "../sesion.js";
+import { momentoDeCarga } from "../validacion/momento.js";
 import { validarObjetivo } from "../validacion/objetivo-nutricional.js";
 import type {
   NewProgramWeekInput,
@@ -11,10 +13,12 @@ import type {
   ProgramExerciseDetail,
   ProgramSet,
   ProgramWeek,
+  ProgramWeekConAvance,
   ProgramWeekDetail,
   ReorderExercisesInput,
   UpdateProgramSetInput,
   UpdateProgramSetTargetInput,
+  VolumenMusculo,
 } from "../types.js";
 
 export const programRouter = Router();
@@ -30,19 +34,39 @@ const EXERCISES_DEL_DIA_SQL = `
     ${EX_NAME_SQL} AS nombre,
     COALESCE(e.rastrea_e1rm, 0) AS rastrea_e1rm,
     (SELECT COUNT(*) FROM program_sets ps WHERE ps.program_exercise_id = pe.id) AS n_series,
-    (SELECT COUNT(*) FROM program_sets ps WHERE ps.program_exercise_id = pe.id AND ps.hecha = 1) AS n_series_hechas
+    (SELECT COUNT(*) FROM program_sets ps WHERE ps.program_exercise_id = pe.id AND ps.hecha = 1) AS n_series_hechas,
+    (SELECT json_group_array(ps.id) FROM program_sets ps
+       WHERE ps.program_exercise_id = pe.id AND ps.hecha = 1) AS series_hechas_ids
   FROM program_exercises pe
   LEFT JOIN exercises e ON e.id = pe.exercise_id
   WHERE pe.day_id = ?
   ORDER BY pe.orden, pe.id`;
+
+// `series_hechas_ids` dice cuáles son las hechas y no solo cuántas: la app lo necesita para
+// sumar al avance las series que todavía están solo en el teléfono sin contarlas dos veces.
+type ConSeriesHechas<T> = T & { series_hechas_ids: number[] };
+const conSeriesHechas = <T>(filas: unknown[]): Array<ConSeriesHechas<T>> =>
+  (filas as Array<T & { series_hechas_ids: string }>).map((f) => ({
+    ...f,
+    series_hechas_ids: JSON.parse(f.series_hechas_ids) as number[],
+  }));
+
+const ejerciciosDelDia = (dayId: number): ProgramDayDetail["exercises"] =>
+  conSeriesHechas(db.prepare(EXERCISES_DEL_DIA_SQL).all(dayId));
+
+// GET /api/program/hoy — Día que toca y última semana creada; null si no hay.
+programRouter.get("/hoy", (_req, res) => {
+  res.json(diaQueToca(db, ahoraLocal().fecha));
+});
 
 // ---------- SEMANAS ----------
 
 // GET /api/program/weeks — lista de semanas (más reciente primero).
 // ?mesociclo_id=N filtra por mesociclo; ?mesociclo_id=null filtra las huérfanas.
 // Sin el query param, devuelve todas (retrocompatible con el coach).
+// ?avance=1 suma a cada una sus series programadas y hechas (lo usa la app).
 programRouter.get("/weeks", (req, res) => {
-  const { mesociclo_id } = req.query;
+  const { mesociclo_id, avance } = req.query;
   let rows: ProgramWeek[];
   if (mesociclo_id === "null") {
     rows = db
@@ -57,7 +81,46 @@ programRouter.get("/weeks", (req, res) => {
   } else {
     rows = db.prepare("SELECT * FROM program_weeks ORDER BY semana DESC").all() as ProgramWeek[];
   }
-  res.json(rows);
+  res.json(avance === "1" ? conAvance(rows) : rows);
+});
+
+function conAvance(semanas: ProgramWeek[]): ProgramWeekConAvance[] {
+  const filas = db
+    .prepare(
+      `SELECT pd.week_id, COUNT(*) AS n_series, SUM(ps.hecha) AS n_series_hechas,
+              json_group_array(ps.id) FILTER (WHERE ps.hecha = 1) AS series_hechas_ids
+       FROM program_sets ps
+       JOIN program_exercises pe ON pe.id = ps.program_exercise_id
+       JOIN program_days pd ON pd.id = pe.day_id
+       GROUP BY pd.week_id`
+    )
+    .all();
+  const porSemana = new Map(
+    conSeriesHechas<{ week_id: number; n_series: number; n_series_hechas: number }>(filas).map(
+      ({ week_id, ...avance }) => [week_id, avance]
+    )
+  );
+  return semanas.map((s) => ({
+    ...s,
+    ...(porSemana.get(s.id) ?? { n_series: 0, n_series_hechas: 0, series_hechas_ids: [] }),
+  }));
+}
+
+// GET /api/program/weeks/:id/volumen — series por músculo de esa semana, programadas y
+// completadas. Sale de la vista, que ya reparte cada serie entre los músculos que trabajan.
+programRouter.get("/weeks/:id/volumen", (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: "id inválido" });
+  if (!db.prepare("SELECT 1 FROM program_weeks WHERE id = ?").get(id)) {
+    return res.status(404).json({ error: "semana no encontrada" });
+  }
+  const filas = db
+    .prepare(
+      `SELECT * FROM v_volumen_por_musculo WHERE week_id = ?
+       ORDER BY series_programadas DESC, musculo`
+    )
+    .all(id) as VolumenMusculo[];
+  res.json(filas);
 });
 
 // GET /api/program/weeks/:id — semana + sus días (con conteos para las cards).
@@ -80,6 +143,9 @@ programRouter.get("/weeks/:id", (req, res) => {
          (SELECT COUNT(*) FROM program_sets ps
             JOIN program_exercises pe ON pe.id = ps.program_exercise_id
             WHERE pe.day_id = pd.id AND ps.hecha = 1) AS n_series_hechas,
+         (SELECT json_group_array(ps.id) FROM program_sets ps
+            JOIN program_exercises pe ON pe.id = ps.program_exercise_id
+            WHERE pe.day_id = pd.id AND ps.hecha = 1) AS series_hechas_ids,
          (SELECT GROUP_CONCAT(nom, ' · ') FROM (
             SELECT ${EX_NAME_SQL} AS nom
             FROM program_exercises pe
@@ -95,7 +161,7 @@ programRouter.get("/weeks/:id", (req, res) => {
 
   const detail: ProgramWeekDetail = {
     ...week,
-    days: days as ProgramWeekDetail["days"],
+    days: conSeriesHechas(days),
   };
   res.json(detail);
 });
@@ -183,15 +249,26 @@ programRouter.get("/days/:id", (req, res) => {
     .get(id) as (ProgramDay & { semana: number; nombre_semana: string | null }) | undefined;
   if (!day) return res.status(404).json({ error: "día no encontrado" });
 
-  const exercises = db.prepare(EXERCISES_DEL_DIA_SQL).all(id);
+  const exercises = ejerciciosDelDia(id);
 
   const detail: ProgramDayDetail = {
     ...(day as ProgramDay),
     semana: day.semana,
     nombre_semana: day.nombre_semana,
-    exercises: exercises as ProgramDayDetail["exercises"],
+    exercises,
   };
   res.json(detail);
+});
+
+// GET /api/program/days/:id/resumen — cierre de la sesión: series, duración, tonelaje y Récords
+// que ese día tiene vigentes.
+programRouter.get("/days/:id/resumen", (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: "id inválido" });
+
+  const resumen = resumenDelDia(db, id);
+  if (!resumen) return res.status(404).json({ error: "día no encontrado" });
+  res.json(resumen);
 });
 
 // PATCH /api/program/days/:id — editar metadata del día.
@@ -249,14 +326,14 @@ programRouter.get("/exercises/:id", (req, res) => {
   const ex = db
     .prepare(
       `SELECT pe.*, ${EX_NAME_SQL} AS nombre, COALESCE(e.rastrea_e1rm,0) AS rastrea_e1rm,
-              pd.dia, pd.tipo
+              e.implemento, e.barra_kg, pd.dia, pd.tipo, pd.week_id
        FROM program_exercises pe
        LEFT JOIN exercises e ON e.id = pe.exercise_id
        JOIN program_days pd ON pd.id = pe.day_id
        WHERE pe.id = ?`
     )
     .get(id) as
-    | (ProgramExercise & { nombre: string; rastrea_e1rm: 0 | 1; dia: number; tipo: string | null })
+    | (ProgramExercise & Omit<ProgramExerciseDetail, "sets">)
     | undefined;
   if (!ex) return res.status(404).json({ error: "ejercicio no encontrado" });
 
@@ -271,7 +348,10 @@ programRouter.get("/exercises/:id", (req, res) => {
     nombre: ex.nombre,
     rastrea_e1rm: ex.rastrea_e1rm,
     dia: ex.dia,
+    week_id: ex.week_id,
     tipo: ex.tipo,
+    implemento: ex.implemento,
+    barra_kg: ex.barra_kg,
     sets: sets as ProgramExerciseDetail["sets"],
   };
   res.json(detail);
@@ -460,7 +540,7 @@ programRouter.post("/days/:id/exercises/reorder", (req, res) => {
     body.ids.forEach((exId, i) => upd.run(i, exId, dayId));
   })();
 
-  const exercises = db.prepare(EXERCISES_DEL_DIA_SQL).all(dayId);
+  const exercises = ejerciciosDelDia(dayId);
   res.json({ ok: true, exercises });
 });
 
@@ -491,6 +571,9 @@ programRouter.delete("/weeks/:id", (req, res) => {
 // ---------- SERIES ----------
 
 // PATCH /api/program/sets/:id — completar/editar valores reales de una serie.
+// `cargada_en` (opcional, ISO 8601 con zona) es el momento en que se cargó, si se envía más
+// tarde: fecha y horas del día salen de ahí en vez de "ahora" (ADR 0004).
+// Además de la serie, dice si es Récord y cuál era el mejor e1RM sin contarla.
 programRouter.patch("/sets/:id", (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return res.status(400).json({ error: "id inválido" });
@@ -512,6 +595,17 @@ programRouter.patch("/sets/:id", (req, res) => {
     if (v !== undefined && v !== null && (!Number.isFinite(v) || v < 0)) {
       return res.status(400).json({ error: `${k} inválido` });
     }
+  }
+
+  let momento = new Date();
+  if (body.cargada_en != null) {
+    const cargada = momentoDeCarga(body.cargada_en, momento);
+    if (!cargada) {
+      return res
+        .status(400)
+        .json({ error: "cargada_en inválido: tiene que ser un instante ISO 8601 con zona" });
+    }
+    momento = cargada;
   }
 
   const next = {
@@ -546,7 +640,7 @@ programRouter.patch("/sets/:id", (req, res) => {
     // (En un UPDATE, `fecha` en el CASE es el valor previo de la fila, de ahí el COALESCE.)
     const tieneValorReal = next.real_peso != null || next.real_reps != null || next.real_rpe != null;
     if (tieneValorReal || next.hecha === 1) {
-      const ahora = ahoraLocal();
+      const cargada = ahoraLocal(momento);
       db.prepare(
         `UPDATE program_days
             SET fecha = COALESCE(fecha, @hoy),
@@ -555,8 +649,8 @@ programRouter.patch("/sets/:id", (req, res) => {
                                 THEN @hora ELSE hora_fin END
           WHERE id = (SELECT pe.day_id FROM program_exercises pe WHERE pe.id = @peId)`
       ).run({
-        hoy: ahora.fecha,
-        hora: ahora.hora,
+        hoy: cargada.fecha,
+        hora: cargada.hora,
         recienHecha: next.hecha === 1 && set.hecha !== 1 ? 1 : 0,
         peId: set.program_exercise_id,
       });
@@ -564,10 +658,8 @@ programRouter.patch("/sets/:id", (req, res) => {
   });
   tx();
 
-  const updated = db
-    .prepare("SELECT * FROM v_program_sets_e1rm WHERE id = ?")
-    .get(id);
-  res.json(updated);
+  const updated = db.prepare("SELECT * FROM v_program_sets_e1rm WHERE id = ?").get(id) as ProgramSet;
+  res.json({ ...updated, ...recordDeSerie(db, id) });
 });
 
 // PATCH /api/program/sets/:id/target — el coach corrige la prescripción (target_reps/rpe/peso)

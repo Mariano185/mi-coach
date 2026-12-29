@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { db } from "../db.js";
 import { calendarioDesdeDb } from "../calendario.js";
 import { leerDevolucionSemanal } from "../coach-semana.js";
+import { DURACION_MIN_SQL } from "../sesion.js";
 import type {
   AccesorioAnalisis,
   AccesorioSerie,
@@ -229,13 +230,7 @@ function buildAnalisis(dias: number, incluir: Set<BloqueOptIn> = new Set()): Rec
          pd.hora_fin,
          pd.notas         AS notas_coach,
          pd.notas_atleta  AS notas_atleta,
-         CASE WHEN pd.hora_inicio IS NOT NULL AND pd.hora_fin IS NOT NULL
-              THEN (
-                (CAST(substr(pd.hora_fin,1,2) AS INTEGER)*60 + CAST(substr(pd.hora_fin,4,2) AS INTEGER))
-                - (CAST(substr(pd.hora_inicio,1,2) AS INTEGER)*60 + CAST(substr(pd.hora_inicio,4,2) AS INTEGER))
-                + 1440
-              ) % 1440
-         END AS duracion_min,
+         ${DURACION_MIN_SQL} AS duracion_min,
          (SELECT COUNT(*) FROM program_sets ps
             JOIN program_exercises pe ON pe.id = ps.program_exercise_id
             WHERE pe.day_id = pd.id AND ps.hecha = 1) AS series_hechas

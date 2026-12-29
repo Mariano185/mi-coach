@@ -135,6 +135,7 @@ type CamposNormalizables = {
   transferencia?: number | null;
   proposito?: string | null;
   implemento?: string | null;
+  barra_kg?: number | null;
   mecanica?: string | null;
   fuerza?: string | null;
   sesgo_longitud?: string | null;
@@ -160,6 +161,7 @@ function aEjercicioNormalizado(
     transferencia: campos.transferencia ?? null,
     proposito: campos.proposito ?? null,
     implemento: campos.implemento ?? null,
+    barra_kg: campos.barra_kg ?? null,
     mecanica: campos.mecanica ?? null,
     fuerza: campos.fuerza ?? null,
     sesgo_longitud: campos.sesgo_longitud ?? null,
@@ -227,7 +229,7 @@ exercisesRouter.post("/", (req, res) => {
     `INSERT INTO exercises (
        nombre, categoria,
        patron_id, ejercicio_padre_id, tipo_variante, transferencia, proposito,
-       implemento, angulo_grados, agarre, postura, unilateral,
+       implemento, barra_kg, angulo_grados, agarre, postura, unilateral,
        mecanica, fuerza, sesgo_longitud, perfil_resistencia, cadena, carga_axial,
        costo_fatiga, demanda_estabilidad, demanda_tecnica,
        rastrea_e1rm, es_competitivo,
@@ -235,7 +237,7 @@ exercisesRouter.post("/", (req, res) => {
      ) VALUES (
        @nombre, @categoria,
        @patron_id, @ejercicio_padre_id, @tipo_variante, @transferencia, @proposito,
-       @implemento, @angulo_grados, @agarre, @postura, @unilateral,
+       @implemento, @barra_kg, @angulo_grados, @agarre, @postura, @unilateral,
        @mecanica, @fuerza, @sesgo_longitud, @perfil_resistencia, @cadena, @carga_axial,
        @costo_fatiga, @demanda_estabilidad, @demanda_tecnica,
        0, 0,
@@ -256,6 +258,7 @@ exercisesRouter.post("/", (req, res) => {
     transferencia: body.transferencia ?? null,
     proposito: body.proposito ?? null,
     implemento: body.implemento,
+    barra_kg: body.barra_kg ?? null,
     angulo_grados: body.angulo_grados ?? null,
     agarre: body.agarre ?? null,
     postura: body.postura ?? null,
@@ -344,6 +347,7 @@ exercisesRouter.patch("/:id", (req, res) => {
     transferencia: pick(body.transferencia, actual.transferencia),
     proposito: pick(body.proposito, actual.proposito),
     implemento: pick(body.implemento, actual.implemento),
+    barra_kg: pick(body.barra_kg, actual.barra_kg),
     angulo_grados: pick(body.angulo_grados, actual.angulo_grados),
     agarre: pick(body.agarre, actual.agarre),
     postura: pick(body.postura, actual.postura),
@@ -403,7 +407,7 @@ exercisesRouter.patch("/:id", (req, res) => {
        nombre=@nombre, categoria=@categoria,
        patron_id=@patron_id, ejercicio_padre_id=@ejercicio_padre_id, tipo_variante=@tipo_variante,
        transferencia=@transferencia, proposito=@proposito,
-       implemento=@implemento, angulo_grados=@angulo_grados, agarre=@agarre, postura=@postura,
+       implemento=@implemento, barra_kg=@barra_kg, angulo_grados=@angulo_grados, agarre=@agarre, postura=@postura,
        unilateral=@unilateral, mecanica=@mecanica, fuerza=@fuerza, sesgo_longitud=@sesgo_longitud,
        perfil_resistencia=@perfil_resistencia, cadena=@cadena, carga_axial=@carga_axial,
        costo_fatiga=@costo_fatiga, demanda_estabilidad=@demanda_estabilidad, demanda_tecnica=@demanda_tecnica,

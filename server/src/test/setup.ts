@@ -22,6 +22,7 @@ export function createTestDb() {
       transferencia REAL,
       proposito TEXT,
       implemento TEXT,
+      barra_kg REAL,
       angulo_grados INTEGER,
       agarre TEXT,
       postura TEXT,

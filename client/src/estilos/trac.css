@@ -1,0 +1,17 @@
+/* Hoja del Trac. */
+
+.trac { display: grid; gap: 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.trac legend { margin-bottom: 12px; padding: 0; font-size: 18px; font-weight: 740; font-stretch: 112%; }
+.trac__item > p { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 4px; }
+.trac__item > p span { font-size: 13px; line-height: 1.3; text-align: right; color: var(--tenue); }
+
+/* Cinco escalones: se ve de un vistazo cuánto hay, sin leer el número. */
+.escala { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+.escala button { display: grid; align-content: end; justify-items: center; gap: 4px; height: 66px; border-radius: 6px; }
+.escala i { width: 100%; height: calc(8px + var(--n) * 6.5px); border-radius: 6px; background: var(--sup3); transition: background 0.2s, transform 0.35s var(--rebote); }
+@media (hover: hover) { .escala button:not(.llena):hover i { background: var(--apagado); } }
+.escala .llena i { background: var(--accion); transform: scaleY(1.06); transform-origin: bottom; }
+.escala--baja .llena i { background: var(--alerta-marca); }
+.escala button:active i { transform: scaleY(0.85); }
+.escala em { font-size: 13px; font-style: normal; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.escala [aria-pressed="true"] em { color: var(--texto); font-weight: 720; }

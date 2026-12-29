@@ -1,20 +1,9 @@
 // Cliente fetch tipado. Una función por endpoint. Rutas relativas (proxy de Vite → :3001).
 import type {
-  Exercise,
   IngestaDiaria,
-  Mesociclo,
-  MesocicloConSemanas,
-  NutricionDia,
   ProgramDayDetail,
-  ProgramExerciseDetail,
-  ProgramSet,
-  ProgramWeek,
-  ProgramWeekDetail,
   RegistroCorporal,
-  Stats,
   TracEntry,
-  UpdateProgramSetInput,
-  UpdateProgramSetTargetInput,
   UpsertIngestaDiariaInput,
   UpsertRegistroCorporalInput,
   UpsertTracInput,
@@ -50,6 +39,23 @@ export function isNetworkError(e: unknown): e is NetworkError {
   return e instanceof NetworkError;
 }
 
+// El server contestó con un error. `propio` = vino con nuestro JSON de error; sin eso puede ser
+// cualquiera en el medio (el portal de un WiFi público, un proxy) y no dice nada del pedido.
+export class ErrorHttp extends Error {
+  constructor(readonly status: number, readonly propio: boolean, mensaje: string) {
+    super(mensaje);
+    this.name = "ErrorHttp";
+  }
+}
+
+// Cuándo contestó el server cada dato leído, según su propio reloj. Lo que sale del cache del
+// service worker conserva la fecha original, así se sabe si es anterior a una serie ya guardada.
+const leidos = new WeakMap<object, number>();
+export const fechaDeLectura = (dato: object): number => leidos.get(dato) ?? 0;
+export function anotarLectura(dato: unknown, ms: number): void {
+  if (dato && typeof dato === "object") leidos.set(dato, Math.max(ms, fechaDeLectura(dato)));
+}
+
 export async function req<T>(url: string, options?: RequestInit): Promise<T> {
   let res: Response;
   try {
@@ -68,73 +74,35 @@ export async function req<T>(url: string, options?: RequestInit): Promise<T> {
     // El server sí respondió: la sesión venció o no existe. Acá sí es un 401 real.
     setAuthedFlag(false);
     redirectToLogin();
-    throw new Error("no autenticado");
+    throw new ErrorHttp(401, true, "la sesión venció");
   }
 
   if (!res.ok) {
-    const body = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(body.error ?? `Error ${res.status}`);
+    const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
+    const error = typeof body?.error === "string" ? body.error : null;
+    throw new ErrorHttp(res.status, error !== null, error ?? `Error ${res.status}`);
   }
-  return res.json() as Promise<T>;
+  const dato = (await res.json()) as T;
+  anotarLectura(dato, Date.parse(res.headers.get("Date") ?? "") || Date.now());
+  return dato;
 }
 
+// Las lecturas van por SWR (swr.ts) y las series por registro/registro.ts.
 export const api = {
-  getExercises: () => req<Exercise[]>("/api/exercises"),
-
   upsertCuerpo: (input: UpsertRegistroCorporalInput) =>
     req<RegistroCorporal>("/api/cuerpo", { method: "PUT", body: JSON.stringify(input) }),
-
-  getStats: () => req<Stats>("/api/stats"),
-
-  // Mesociclos
-  getMesociclos: () => req<MesocicloConSemanas[]>("/api/mesociclos"),
-  getMesociclo: (id: number) =>
-    req<Mesociclo & { semanas: ProgramWeek[] }>(`/api/mesociclos/${id}`),
-
-  // Programa estructurado
-  getProgramWeeks: () => req<ProgramWeek[]>("/api/program/weeks"),
-  getProgramWeeksByMesociclo: (id: number | null) =>
-    req<ProgramWeek[]>(
-      id == null ? "/api/program/weeks?mesociclo_id=null" : `/api/program/weeks?mesociclo_id=${id}`
-    ),
-  getProgramWeek: (id: number) => req<ProgramWeekDetail>(`/api/program/weeks/${id}`),
-  getProgramDay: (id: number) => req<ProgramDayDetail>(`/api/program/days/${id}`),
+  upsertTrac: (input: UpsertTracInput) =>
+    req<TracEntry>("/api/trac", { method: "PUT", body: JSON.stringify(input) }),
+  upsertIngesta: (input: UpsertIngestaDiariaInput) =>
+    req<IngestaDiaria>("/api/ingesta", { method: "PUT", body: JSON.stringify(input) }),
   updateProgramDay: (
     id: number,
-    input: {
-      titulo?: string | null;
-      warmup?: string | null;
-      notas?: string | null;
-      notas_atleta?: string | null;
-      fecha?: string | null;
-      hora_inicio?: string | null;
-      hora_fin?: string | null;
-    }
+    input: Partial<Pick<ProgramDayDetail, "notas_atleta" | "fecha" | "hora_inicio" | "hora_fin">>
   ) =>
     req<ProgramDayDetail>(`/api/program/days/${id}`, {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
-  getProgramExercise: (id: number) =>
-    req<ProgramExerciseDetail>(`/api/program/exercises/${id}`),
-  updateProgramSet: (id: number, input: UpdateProgramSetInput) =>
-    req<ProgramSet>(`/api/program/sets/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify(input),
-    }),
-  updateProgramSetTarget: (id: number, input: UpdateProgramSetTargetInput) =>
-    req<ProgramSet>(`/api/program/sets/${id}/target`, {
-      method: "PATCH",
-      body: JSON.stringify(input),
-    }),
-
-  getTrac: (fecha: string) => req<TracEntry | null>(`/api/trac?fecha=${fecha}`),
-  upsertTrac: (input: UpsertTracInput) =>
-    req<TracEntry>("/api/trac", { method: "PUT", body: JSON.stringify(input) }),
-  getIngesta: (fecha: string) => req<IngestaDiaria | null>(`/api/ingesta?fecha=${fecha}`),
-  upsertIngesta: (input: UpsertIngestaDiariaInput) =>
-    req<IngestaDiaria>("/api/ingesta", { method: "PUT", body: JSON.stringify(input) }),
-  getNutricionDia: (fecha: string) => req<NutricionDia>(`/api/nutricion/dia?fecha=${fecha}`),
 
   // Auth
   login: (password: string) =>

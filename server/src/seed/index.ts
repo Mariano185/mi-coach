@@ -93,7 +93,7 @@ function seedEjercicios(db: Database, patronIds: Map<string, number>): Map<strin
     `INSERT INTO exercises (
        nombre, categoria,
        patron_id, tipo_variante, transferencia, proposito,
-       implemento, angulo_grados, agarre, postura, unilateral,
+       implemento, barra_kg, angulo_grados, agarre, postura, unilateral,
        mecanica, fuerza, sesgo_longitud, perfil_resistencia, cadena, carga_axial,
        costo_fatiga, demanda_estabilidad, demanda_tecnica,
        rastrea_e1rm, es_competitivo,
@@ -101,7 +101,7 @@ function seedEjercicios(db: Database, patronIds: Map<string, number>): Map<strin
      ) VALUES (
        @nombre, @categoria,
        @patron_id, @tipo_variante, @transferencia, @proposito,
-       @implemento, @angulo_grados, @agarre, @postura, @unilateral,
+       @implemento, @barra_kg, @angulo_grados, @agarre, @postura, @unilateral,
        @mecanica, @fuerza, @sesgo_longitud, @perfil_resistencia, @cadena, @carga_axial,
        @costo_fatiga, @demanda_estabilidad, @demanda_tecnica,
        @rastrea_e1rm, @es_competitivo,
@@ -113,6 +113,7 @@ function seedEjercicios(db: Database, patronIds: Map<string, number>): Map<strin
        transferencia = excluded.transferencia,
        proposito = excluded.proposito,
        implemento = excluded.implemento,
+       barra_kg = excluded.barra_kg,
        angulo_grados = excluded.angulo_grados,
        agarre = excluded.agarre,
        postura = excluded.postura,
@@ -151,6 +152,7 @@ function paramsDe(ej: SeedEjercicio, patronIds: Map<string, number>) {
     transferencia: ej.transferencia ?? null,
     proposito: ej.proposito ?? null,
     implemento: ej.implemento,
+    barra_kg: ej.barra_kg ?? null,
     angulo_grados: ej.angulo_grados ?? null,
     agarre: ej.agarre ?? null,
     postura: ej.postura ?? null,

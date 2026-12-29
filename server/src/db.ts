@@ -209,6 +209,8 @@ function migrate(): void {
     "ALTER TABLE exercises ADD COLUMN transferencia REAL",
     "ALTER TABLE exercises ADD COLUMN proposito TEXT",
     "ALTER TABLE exercises ADD COLUMN implemento TEXT",
+    // Peso de la barra vacía: solo en barra recta. NULL = no mostrar discos por lado.
+    "ALTER TABLE exercises ADD COLUMN barra_kg REAL",
     "ALTER TABLE exercises ADD COLUMN angulo_grados INTEGER",
     "ALTER TABLE exercises ADD COLUMN agarre TEXT",
     "ALTER TABLE exercises ADD COLUMN postura TEXT",

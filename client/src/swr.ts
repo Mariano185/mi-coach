@@ -4,8 +4,8 @@
 // Convención de keys: la URL del endpoint GET (string). Es la misma que usa
 // `req()`, así que el fetcher es un passthrough tipado. Para revalidar tras una
 // mutación, llamá `mutate(key)` con la misma URL.
-import type { SWRConfiguration } from "swr";
-import { isNetworkError, req } from "./api";
+import { SWRConfig, type SWRConfiguration } from "swr";
+import { anotarLectura, fechaDeLectura, isNetworkError, req } from "./api";
 
 // Fetcher genérico: la key ES la URL. SWR cachea por key.
 export function swrFetcher<T>(url: string): Promise<T> {
@@ -14,26 +14,38 @@ export function swrFetcher<T>(url: string): Promise<T> {
 
 // Keys de los endpoints del programa (un solo lugar para no tipear strings sueltos).
 export const swrKeys = {
-  programWeeks: () => "/api/program/weeks",
-  programWeeksByMesociclo: (id: number | null) =>
-    id == null ? "/api/program/weeks?mesociclo_id=null" : `/api/program/weeks?mesociclo_id=${id}`,
+  programHoy: () => "/api/program/hoy",
+  programWeeks: () => "/api/program/weeks?avance=1",
   programWeek: (id: number) => `/api/program/weeks/${id}`,
+  programVolumen: (id: number) => `/api/program/weeks/${id}/volumen`,
   mesociclos: () => "/api/mesociclos",
-  mesociclo: (id: number) => `/api/mesociclos/${id}`,
   programDay: (id: number) => `/api/program/days/${id}`,
+  programResumen: (id: number) => `/api/program/days/${id}/resumen`,
   programExercise: (id: number) => `/api/program/exercises/${id}`,
+  // Diez años: la última vez y el mejor histórico pueden ser viejos.
+  progresion: (exercise_id: number) => `/api/coach/progresion/${exercise_id}?dias=3650`,
   stats: () => "/api/stats",
-  exercises: () => "/api/exercises",
   trac: (fecha: string) => `/api/trac?fecha=${fecha}`,
-  ingesta: (fecha: string) => `/api/ingesta?fecha=${fecha}`,
   cuerpo: () => "/api/cuerpo",
   nutricionDia: (fecha: string) => `/api/nutricion/dia?fecha=${fecha}`,
+  nutricionRango: (desde: string, hasta: string) =>
+    `/api/nutricion/rango?desde=${desde}&hasta=${hasta}`,
 } as const;
+
+// Si lo que llega es igual a lo que ya estaba, SWR conserva el objeto viejo: hay que pasarle la
+// fecha de la lectura nueva, o parecería un dato anterior a series ya guardadas.
+const iguales = SWRConfig.defaultValue.compare;
+function comparar(a: unknown, b: unknown): boolean {
+  const son = iguales(a, b);
+  if (son && b && typeof b === "object") anotarLectura(a, fechaDeLectura(b));
+  return son;
+}
 
 // Config global. `keepPreviousData` evita el parpadeo al navegar: muestra el
 // dato anterior mientras revalida la nueva key.
 export const swrConfig: SWRConfiguration = {
   fetcher: swrFetcher,
+  compare: comparar,
   keepPreviousData: true,
   revalidateOnFocus: true,
   revalidateOnReconnect: true,

@@ -1,0 +1,51 @@
+/* Pantalla de Programa. */
+
+.semanas { position: relative; display: flex; align-items: flex-end; gap: 6px; margin: 0 -18px 26px; padding: 4px 18px; overflow-x: auto; scrollbar-width: none; }
+.semanas::-webkit-scrollbar { display: none; }
+.semanas a { flex: 1 0 48px; max-width: 92px; display: grid; justify-items: center; gap: 6px; padding: 8px 4px; border-radius: 12px; color: var(--tenue); transition: background 0.2s; }
+.semanas a:hover { background: var(--sup2); }
+.semanas [aria-current] { background: var(--sup); color: var(--texto); }
+.semanas b { font-stretch: 114%; }
+.semanas p { flex: 1.6 0 130px; max-width: 200px; padding: 0 0 10px 10px; font-size: 13px; line-height: 1.4; color: var(--tenue); }
+.semanas__columna { display: flex; align-items: flex-end; width: 100%; height: 74px; padding: 0 6px; }
+.semanas__columna i { position: relative; width: 100%; height: calc(var(--alto) * 100%); border-radius: 5px; background: var(--sup3); overflow: hidden; }
+.semanas__columna i::after { content: ""; position: absolute; inset: 0; transform-origin: bottom; transform: scaleY(var(--hecho)); background: var(--apagado); }
+.semanas [aria-current] i::after { background: var(--accion); }
+
+.programa { display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; }
+.programa > section > h2 { margin-bottom: 4px; font-size: 26px; }
+.programa__lado { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
+
+.dias { margin-top: 14px; border-radius: 16px; }
+.fila-dia { display: flex; align-items: center; gap: 16px; padding: 16px; background: var(--sup); transition: background 0.15s; }
+.fila-dia:hover { background: var(--sup2); }
+.fila-dia > .icono { color: var(--apagado); transition: translate 0.25s var(--sale); }
+.fila-dia:hover > .icono { translate: 4px 0; }
+.fila-dia__texto { flex: 1; min-width: 0; display: grid; gap: 3px; }
+.fila-dia__texto > b { width: fit-content; font-size: 17px; font-weight: 700; font-stretch: 108%; line-height: 1.2; overflow-wrap: anywhere; }
+.fila-dia__texto > .tenue { overflow: hidden; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
+.fila-dia--toca { padding-block: 22px; }
+.fila-dia--toca .fila-dia__texto > b { font-size: 20px; }
+.fila-dia__datos { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; color: var(--tenue); }
+
+/* La barra entera es lo programado; la parte oscura, lo hecho. */
+.musculos { display: grid; gap: 11px; }
+.musculos li { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) 96px; align-items: center; gap: 10px; font-size: 14px; line-height: 1.25; }
+.musculos li > :last-child { text-align: right; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.musculos b { color: var(--texto); }
+.musculos li > :first-child { overflow-wrap: anywhere; }
+.musculos li > :last-child { white-space: nowrap; }
+/* El borde de abajo se esfuma para que se note que la lista sigue; al llegar al final queda como aire. */
+.musculos__marco { max-height: 336px; margin-inline: -8px -12px; padding-inline: 8px 12px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--sup3) transparent; border-radius: 6px; }
+.musculos__marco::after { content: ""; position: sticky; bottom: 0; display: block; height: 32px; background: linear-gradient(transparent, var(--sup)); pointer-events: none; }
+.bloque--musculos > .tenue { margin-top: 8px; font-size: 13px; }
+.musculos__barra i { position: relative; display: block; width: calc(var(--programado) * 100%); height: 10px; border-radius: 0 4px 4px 0; background: var(--sup3); overflow: hidden; }
+.musculos__barra i::after { content: ""; position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--hecho)); background: var(--accion); animation: llena-ancho 0.8s var(--sale); }
+@keyframes llena-ancho { from { transform: scaleX(0); } }
+
+@media (min-width: 900px) {
+  .semanas { margin-inline: 0; padding-inline: 0; }
+  .semanas__columna { height: 92px; }
+  .programa { grid-template-columns: minmax(0, 1fr) 350px; gap: 28px; }
+  .fila-dia { gap: 20px; padding: 18px 22px; }
+}

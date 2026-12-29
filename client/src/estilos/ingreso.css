@@ -1,0 +1,11 @@
+.ingreso { --alto: 180px; display: grid; align-content: center; gap: 40px; min-height: 100vh; min-height: 100dvh; padding: calc(24px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom)); overflow: hidden; }
+/* Las dos puntas: la izquierda es la misma, espejada. */
+.ingreso__barra { display: grid; grid-template-columns: 1fr 1fr; }
+.ingreso__barra .barra { margin: 0; }
+.ingreso__barra .barra:first-child { transform: scaleX(-1); }
+.ingreso form { display: grid; gap: 16px; width: min(340px, 100% - 44px); margin: 0 auto; }
+.ingreso h1 { font-size: 44px; font-weight: 860; font-stretch: 125%; letter-spacing: -0.045em; }
+.ingreso__aviso { line-height: 1.5; color: var(--tenue); }
+.ingreso code { color: var(--texto); }
+/* Con el teclado abierto o el teléfono acostado manda el formulario. */
+@media (max-height: 560px) { .ingreso { --alto: 90px; gap: 20px; } }

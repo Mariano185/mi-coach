@@ -17,6 +17,7 @@ export const PECHO_HOMBRO: SeedEjercicio[] = [
     categoria: "Básico",
     patron: "empuje-horizontal",
     implemento: "barra",
+    barra_kg: 20,
     agarre: "prono medio",
     mecanica: "compuesto",
     fuerza: "empuje",
@@ -53,6 +54,7 @@ export const PECHO_HOMBRO: SeedEjercicio[] = [
     proposito:
       "Fuerza en la posición inferior. Elimina el rebote y el ciclo estiramiento-acortamiento, así que expone y entrena el punto más débil del despegue.",
     implemento: "barra",
+    barra_kg: 20,
     agarre: "prono medio",
     mecanica: "compuesto",
     fuerza: "empuje",
@@ -84,6 +86,7 @@ export const PECHO_HOMBRO: SeedEjercicio[] = [
     proposito:
       "Tensión constante sin descargar en el pecho. Pausa a 2-3 cm de tocar: mantiene el pectoral cargado en posición alargada durante toda la pausa.",
     implemento: "barra",
+    barra_kg: 20,
     agarre: "prono medio",
     mecanica: "compuesto",
     fuerza: "empuje",
@@ -112,6 +115,7 @@ export const PECHO_HOMBRO: SeedEjercicio[] = [
     proposito:
       "Control excéntrico y estímulo de hipertrofia con menos carga absoluta. Útil en semanas de descarga de carga pero no de esfuerzo.",
     implemento: "barra",
+    barra_kg: 20,
     agarre: "prono medio",
     mecanica: "compuesto",
     fuerza: "empuje",
@@ -141,6 +145,7 @@ export const PECHO_HOMBRO: SeedEjercicio[] = [
     proposito:
       "Bloqueo: aísla el tercio superior del recorrido. Se elige cuando el fallo aparece cerca del lockout, no en el despegue del pecho.",
     implemento: "barra",
+    barra_kg: 20,
     agarre: "prono medio",
     mecanica: "compuesto",
     fuerza: "empuje",
@@ -169,6 +174,7 @@ export const PECHO_HOMBRO: SeedEjercicio[] = [
     proposito:
       "Fuerza-velocidad: la resistencia crece con el recorrido, así que obliga a acelerar contra una carga que aumenta y castiga el frenado.",
     implemento: "barra",
+    barra_kg: 20,
     agarre: "prono medio",
     mecanica: "compuesto",
     fuerza: "empuje",
@@ -199,6 +205,7 @@ export const PECHO_HOMBRO: SeedEjercicio[] = [
     proposito:
       "Sesga el trabajo hacia el tríceps sin abandonar el patrón. Buen accesorio de banca cuando el lockout es el punto débil.",
     implemento: "barra",
+    barra_kg: 20,
     agarre: "prono cerrado (ancho de hombros)",
     mecanica: "compuesto",
     fuerza: "empuje",
@@ -275,6 +282,7 @@ export const PECHO_HOMBRO: SeedEjercicio[] = [
     categoria: "Smith/Multipower",
     patron: "empuje-horizontal",
     implemento: "barra",
+    barra_kg: 20,
     angulo_grados: 30,
     agarre: "prono medio",
     mecanica: "compuesto",
@@ -602,6 +610,7 @@ export const PECHO_HOMBRO: SeedEjercicio[] = [
     proposito:
       "Banco declinado (-15°): carga la porción esternocostal con menos elevación del hombro que el plano. Se elige para acumular volumen de pecho cuando el hombro viene sensible del press de banca.",
     implemento: "barra",
+    barra_kg: 20,
     angulo_grados: -15,
     mecanica: "compuesto",
     fuerza: "empuje",
@@ -681,6 +690,7 @@ export const PECHO_HOMBRO: SeedEjercicio[] = [
     categoria: "Hombros",
     patron: "empuje-vertical",
     implemento: "barra",
+    barra_kg: 20,
     postura: "de pie",
     mecanica: "compuesto",
     fuerza: "empuje",
@@ -879,6 +889,7 @@ export const PECHO_HOMBRO: SeedEjercicio[] = [
     categoria: "Hombros",
     patron: "abduccion-hombro",
     implemento: "barra",
+    barra_kg: 20,
     agarre: "prono ancho",
     mecanica: "compuesto",
     fuerza: "traccion",

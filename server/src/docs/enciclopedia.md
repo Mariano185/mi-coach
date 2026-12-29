@@ -241,6 +241,9 @@ el endpoint exige los mismos campos obligatorios que un ejercicio investigado a 
    `perfil_resistencia`/`cadena`/`angulo_grados`/`carga_axial`) — mismos vocabularios de §4.
    Si dudás sobre `sesgo_longitud` con evidencia real detrás, es de los campos donde vale la pena
    ir a PubMed antes (ver §7 y §5).
+   Si es **barra recta**, mandá también `barra_kg` con el peso de la barra vacía (20 en una
+   olímpica): con eso la app muestra los discos por lado. Dejalo afuera en barra W, trap bar,
+   Smith o cualquier otra cosa que no se arme con discos a los dos lados.
 4. **Costos heurísticos** (`costo_fatiga`, `demanda_estabilidad`, `demanda_tecnica`, 1–5) —
    son juicio informado comparando contra ejercicios similares ya en el catálogo, no medición.
    Sé honesto con vos mismo: es una heurística declarada (§5), no la inventes de la nada.
