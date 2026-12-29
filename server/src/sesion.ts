@@ -1,7 +1,7 @@
 // Lo que se cuenta de una sesión: Récords y resumen del día. Los e1RM y el tonelaje salen
 // siempre de v_program_sets_e1rm (ADR 0002).
 import type Database from "better-sqlite3";
-import type { RecordDeSerie, ResumenDia } from "./types.js";
+import type { DiaQueToca, RecordDeSerie, ResumenDia } from "./types.js";
 
 /** Minutos entre hora_inicio y hora_fin de program_days (alias pd); NULL si falta alguna. */
 export const DURACION_MIN_SQL = `
@@ -62,4 +62,33 @@ export function resumenDelDia(db: Database.Database, dayId: number): ResumenDia 
     )
     .all(dayId) as ResumenDia["records"];
   return { ...dia, records };
+}
+
+/** Día que toca (GLOSSARY.md): el empezado en `hoy` o, si no hay, el primero sin series hechas
+ *  de la última semana que se creó. */
+export function diaQueToca(db: Database.Database, hoy: string): DiaQueToca {
+  const week_id = db.prepare("SELECT MAX(id) FROM program_weeks").pluck().get() as number | null;
+  const dias = db
+    .prepare(
+      `SELECT pd.id, pd.week_id, pd.fecha, COUNT(ps.id) AS total, COALESCE(SUM(ps.hecha), 0) AS hechas
+         FROM program_days pd
+         LEFT JOIN program_exercises pe ON pe.day_id = pd.id
+         LEFT JOIN program_sets ps ON ps.program_exercise_id = pe.id
+        WHERE pd.fecha = @hoy OR pd.week_id = @week_id
+        GROUP BY pd.id
+        ORDER BY pd.orden, pd.dia, pd.id`
+    )
+    .all({ hoy, week_id }) as Array<{
+    id: number;
+    week_id: number;
+    fecha: string | null;
+    total: number;
+    hechas: number;
+  }>;
+  const deHoy = dias.filter((d) => d.fecha === hoy);
+  const toca =
+    deHoy.find((d) => d.hechas < d.total) ??
+    deHoy.at(-1) ??
+    dias.find((d) => d.total > 0 && d.hechas === 0);
+  return { fecha: hoy, week_id, day_id: toca?.id ?? null };
 }

@@ -2,7 +2,7 @@ import { Router } from "express";
 import { db } from "../db.js";
 import { hoyLocal } from "../calendario.js";
 import { ahoraLocal } from "../reloj.js";
-import { recordDeSerie, resumenDelDia } from "../sesion.js";
+import { diaQueToca, recordDeSerie, resumenDelDia } from "../sesion.js";
 import { momentoDeCarga } from "../validacion/momento.js";
 import { validarObjetivo } from "../validacion/objetivo-nutricional.js";
 import type {
@@ -53,6 +53,11 @@ const conSeriesHechas = <T>(filas: unknown[]): Array<ConSeriesHechas<T>> =>
 
 const ejerciciosDelDia = (dayId: number): ProgramDayDetail["exercises"] =>
   conSeriesHechas(db.prepare(EXERCISES_DEL_DIA_SQL).all(dayId));
+
+// GET /api/program/hoy — Día que toca y última semana creada; null si no hay.
+programRouter.get("/hoy", (_req, res) => {
+  res.json(diaQueToca(db, ahoraLocal().fecha));
+});
 
 // ---------- SEMANAS ----------
 

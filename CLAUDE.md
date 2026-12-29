@@ -128,6 +128,7 @@ Tabla completa de endpoints en el `README.md` (raíz). Resumen de lo no obvio:
   La respuesta dice si la serie es **Récord** (`es_record`, `mejor_e1rm_anterior`; reglas en `server/src/sesion.ts`).
   Esto **reemplaza** al viejo botón "Registrar día": no existe más `POST /days/:id/complete`.
 - **`PATCH /program/sets/:id/target`** — el coach corrige la prescripción (`target_*`) sin tocar lo real.
+- **`GET /program/hoy`** — Día que toca (GLOSSARY.md) y última semana creada.
 - **`GET /program/days/:id/resumen`** — cierre del día: series, duración, tonelaje y Récords que siguen vigentes.
 - **`GET /coach/analisis?dias=42`** — todo lo que el coach necesita en un JSON: e1RM, progresión,
   RPE, peso corporal, volumen por músculo (`v_volumen_por_musculo`), sesiones realizadas, Trac reciente, Ingesta diaria,

@@ -372,6 +372,13 @@ export interface RecordDeSerie {
   mejor_e1rm_anterior: number | null;
 }
 
+/** GET /program/hoy */
+export interface DiaQueToca {
+  fecha: string; // hoy, en la zona del atleta
+  week_id: number | null; // última semana creada
+  day_id: number | null; // null: no quedan días sin empezar
+}
+
 // GET /program/days/:id/resumen
 export interface ResumenDia {
   day_id: number;

@@ -235,6 +235,7 @@ Todas las rutas (salvo las públicas) requieren cookie de sesión o header `X-Co
 | GET | `/api/nutricion/dia?fecha=` | vista del día de Nutrición: Ingesta diaria + Objetivo nutricional vigente con su nota (ADR 0003) + Pasos diarios (o `null`) |
 | PUT | `/api/pasos` | Pasos diarios `{fecha, pasos}`, upsert por fecha. Acepta sesión, `X-Coach-Key` o `X-Device-Key` (la clave del atajo de iOS, que solo vale acá). Ver `docs/deploy/ATAJO-PASOS.md` |
 | GET/POST/PATCH/DELETE | `/api/mesociclos` · `/:id` | CRUD de mesociclos |
+| GET | `/api/program/hoy` | Día que toca (o `null`) y última semana creada |
 | GET | `/api/program/weeks?mesociclo_id=&avance=1` | listar semanas; con `avance=1` suma sus series programadas y hechas |
 | GET | `/api/program/weeks/:id/volumen` | series por músculo de la semana, programadas y completadas |
 | POST | `/api/program/weeks` | crear semana estructurada completa (uso del coach), con Objetivo nutricional opcional (`objetivo_kcal/_proteina_g/_carbohidratos_g/_grasas_g`, los cuatro juntos, + `nota_nutricional`, `objetivos_pautados_en`) |
