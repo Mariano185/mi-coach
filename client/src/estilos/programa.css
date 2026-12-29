@@ -35,7 +35,9 @@
 .musculos b { color: var(--texto); }
 .musculos li > :first-child { overflow-wrap: anywhere; }
 .musculos li > :last-child { white-space: nowrap; }
-.bloque--musculos .chato { margin: 4px 0 0 -8px; }
+/* El borde de abajo se esfuma para que se note que la lista sigue; al llegar al final queda como aire. */
+.musculos__marco { max-height: 336px; margin-inline: -8px -12px; padding-inline: 8px 12px; overflow: hidden auto; scrollbar-width: thin; scrollbar-color: var(--sup3) transparent; border-radius: 6px; }
+.musculos__marco::after { content: ""; position: sticky; bottom: 0; display: block; height: 32px; background: linear-gradient(transparent, var(--sup)); pointer-events: none; }
 .bloque--musculos > .tenue { margin-top: 8px; font-size: 13px; }
 .musculos__barra i { position: relative; display: block; width: calc(var(--programado) * 100%); height: 10px; border-radius: 0 4px 4px 0; background: var(--sup3); overflow: hidden; }
 .musculos__barra i::after { content: ""; position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--hecho)); background: var(--accion); animation: llena-ancho 0.8s var(--sale); }

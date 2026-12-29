@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { Navigate, useLocation, useParams } from "react-router-dom";
 import useSWR from "swr";
 import { colorDeBasico } from "../basicos";
@@ -235,7 +235,8 @@ function FilaDia({ dia, toca }: { dia: ProgramDayCard; toca: boolean }) {
   );
 }
 
-// La vista separa cada cabeza de cada músculo: son como cuarenta filas.
+// La vista separa cada cabeza de cada músculo: son como cuarenta filas. Con más de estas, la lista
+// se desplaza dentro de su propio alto en vez de estirar la pantalla.
 const MUSCULOS_A_LA_VISTA = 8;
 
 function Musculos({ week_id }: { week_id: number }) {
@@ -244,38 +245,41 @@ function Musculos({ week_id }: { week_id: number }) {
     keepPreviousData: false,
   });
   const sinEnviar = useRegistro().pendientes.some((p) => p.week_id === week_id);
-  const [todos, setTodos] = useState(false);
   if (!data?.length) return null;
   const maximo = Math.max(...data.map((m) => m.series_programadas));
+  const lista = (
+    <ul className="musculos">
+      {data.map((m) => (
+        <li key={m.musculo_id}>
+          <span>{m.musculo}</span>
+          <span
+            className="musculos__barra"
+            style={
+              {
+                "--programado": m.series_programadas / maximo,
+                "--hecho": m.series_completadas / m.series_programadas,
+              } as React.CSSProperties
+            }
+          >
+            <i />
+          </span>
+          <span>
+            <b>{num(m.series_completadas)}</b> de {num(m.series_programadas)}
+          </span>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <section className="bloque bloque--musculos">
       <h2 className="bloque__titulo">Series por músculo</h2>
-      <ul className="musculos">
-        {(todos ? data : data.slice(0, MUSCULOS_A_LA_VISTA)).map((m) => (
-          <li key={m.musculo_id}>
-            <span>{m.musculo}</span>
-            <span
-              className="musculos__barra"
-              style={
-                {
-                  "--programado": m.series_programadas / maximo,
-                  "--hecho": m.series_completadas / m.series_programadas,
-                } as React.CSSProperties
-              }
-            >
-              <i />
-            </span>
-            <span>
-              <b>{num(m.series_completadas)}</b> de {num(m.series_programadas)}
-            </span>
-          </li>
-        ))}
-      </ul>
       {data.length > MUSCULOS_A_LA_VISTA ? (
-        <button type="button" className="chato" aria-expanded={todos} onClick={() => setTodos(!todos)}>
-          {todos ? "Ver menos" : `Ver los ${data.length} músculos`}
-        </button>
-      ) : null}
+        <div className="musculos__marco" role="region" aria-label={`Los ${data.length} músculos`} tabIndex={0}>
+          {lista}
+        </div>
+      ) : (
+        lista
+      )}
       <p className="tenue">
         Completadas de programadas. Las series donde el músculo ayuda cuentan una parte.
         {sinEnviar ? " Falta sumar las que están solo en el teléfono." : ""}
