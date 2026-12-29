@@ -43,8 +43,7 @@ mi-coach/
 ├── docs/adr/     decisiones de arquitectura (enciclopedia, e1RM RTS, dos relojes)
 ├── docs/deploy/  mi-coach.service · README.md (deploy genérico) · TAILSCALE.md (acceso remoto)
 │                 ATAJO-PASOS.md (atajo de iOS que manda los Pasos diarios)
-├── docs/agents/  issue tracker, triage labels, domain docs (meta-docs para skills)
-└── .claude/memory/ notas históricas de proyecto para el agente
+└── docs/agents/  issue tracker, triage labels, domain docs (meta-docs para skills)
 ```
 
 ## Correr local (dev)
@@ -187,7 +186,6 @@ opcional con Tailscale Funnel: `docs/deploy/TAILSCALE.md`. Atajo de iOS para los
 - Imports ESM con extensión `.js` en el server (TS compila a ESM).
 - Tipos compartidos espejados en `server/src/types.ts` y `client/src/types.ts` (mantener en sync).
 - Frontend: tema "Forge" (lima `#c8f54a`, Oswald display) en `client/src/styles.css`. Drill-down semana→día→ejercicio con tabs OBJETIVO/REAL.
-- Para mejorar UI usar las skills en `.claude/skills/`.
 
 ## Agent skills
 
