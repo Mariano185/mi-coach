@@ -80,7 +80,10 @@ export function useDiaQueToca(): Omit<SWRResponse<DiaQueToca>, "data"> & { data:
       server.fecha === hoy &&
       pendientes.length === 0 &&
       !confirmadas.some((c) => c.confirmada_en >= leido);
-    const day_id = alDia || !semana ? server.day_id : tocaEnLaSemana(semana, hoy);
+    // Si hoy se empezó un día de otra semana, en la última no está: solo el server sabe cuál es.
+    const deOtraSemana =
+      server.fecha === hoy && server.day_id != null && !semana?.days.some((d) => d.id === server.day_id);
+    const day_id = alDia || !semana || deOtraSemana ? server.day_id : tocaEnLaSemana(semana, hoy);
     return { semana_id: server.week_id, semana, day_id };
   }, [server, semana, pendientes, confirmadas, hoy]);
   return { ...resto, data };

@@ -84,7 +84,7 @@ function DelDia({ dia }: { dia: ProgramDayDetail }) {
       </div>
       {proximo ? <Proxima key={proximo.id} ejercicio={proximo} /> : <Focos />}
       <div className="entreno__pie">
-        <span className="entreno__avance" style={{ "--hecho": hechas / total } as React.CSSProperties} />
+        <span className="entreno__avance" style={{ "--hecho": total ? hechas / total : 0 } as React.CSSProperties} />
         <p>
           {hechas > 0 && proximo
             ? `${hechas} de ${total} series`

@@ -169,6 +169,10 @@ export function crearServidor() {
         ],
       };
     }
+    // Una semana posterior, sin el día de siempre.
+    if (ruta === "/api/program/weeks/9") {
+      return { ...semana, id: 9, semana: 2, days: s.otrosDias.map((d) => ({ ...dia(), ...d, week_id: 9 })) };
+    }
     if (ruta === "/api/program/days/2") {
       return {
         ...dia(), semana: 1, nombre_semana: null,

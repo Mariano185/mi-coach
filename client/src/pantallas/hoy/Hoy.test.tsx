@@ -60,6 +60,18 @@ describe("el Día que toca", () => {
     expect(enlace("Seguir entrenando")).toBe(RUTAS.banca);
   });
 
+  it("un día de otra semana empezado hoy sigue tocando mientras hay series sin enviar", async () => {
+    servidor.otrosDias = [DIA_3];
+    servidor.toca = { fecha: "2026-12-29", week_id: 9, day_id: 2 };
+    servidor.congelarLecturas();
+    await abrirApp(RUTAS.banca);
+    servidor.conexion = false;
+    await escribir(REPS, "5");
+    await escribir(RPE, "8");
+    await abrirApp("/hoy");
+    expect(enlace("Seguir entrenando")).toBe(RUTAS.banca);
+  });
+
   it("una lectura guardada ayer no deja tocando el día de ayer", async () => {
     servidor.toca = { fecha: "2026-12-28", week_id: 1, day_id: 2 };
     servidor.dia = { fecha: "2026-12-28" };
