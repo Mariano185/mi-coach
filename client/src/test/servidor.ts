@@ -13,8 +13,10 @@ import type {
   ProgramExerciseDetail,
   ProgramSet,
   ProgresionEjercicioSerie,
+  RegistroCorporal,
   ResumenDia,
   TracEntry,
+  WeightTrendPoint,
 } from "../types";
 
 /** Qué contesta al guardar una serie. */
@@ -85,6 +87,8 @@ export function crearServidor() {
     /** El mismo para todas las fechas. */
     objetivo: null as ObjetivoNutricional | null,
     pasos: new Map<string, PasosDiarios>(),
+    cuerpo: [] as RegistroCorporal[],
+    tendenciaPeso: [] as WeightTrendPoint[],
     /** Los básicos, como los resume /api/stats. */
     basicos: [] as BasicE1rm[],
     /** Sesiones anteriores, las mismas para los dos ejercicios. */
@@ -140,7 +144,7 @@ export function crearServidor() {
     if (ruta === "/api/program/weeks?avance=1") return [{ ...semana, ...avance(series) }];
     if (ruta === "/api/mesociclos") return [];
     if (ruta === "/api/program/hoy") return s.toca;
-    if (ruta === "/api/stats") return { basicos: s.basicos, tendencia_peso: [], volumen_semanal: [] };
+    if (ruta === "/api/stats") return { basicos: s.basicos, tendencia_peso: s.tendenciaPeso, volumen_semanal: [] };
     if (ruta.startsWith("/api/nutricion/dia")) {
       const fecha = ruta.slice(-10);
       return { ...nutricion(fecha), pasos: s.pasos.get(fecha) ?? null };
@@ -151,6 +155,7 @@ export function crearServidor() {
       for (let f = rango[1]; f <= rango[2]; f = sumarDias(f, 1)) filas.push(nutricion(f));
       return filas;
     }
+    if (ruta === "/api/cuerpo") return s.cuerpo;
     if (ruta === "/api/auth/status") return { authenticated: true, password_configured: true };
     const progresion = ruta.match(/^\/api\/coach\/progresion\/(\d+)/);
     if (progresion) return { ejercicio: { id: Number(progresion[1]), nombre: "Banca" }, sesiones: s.sesiones };
@@ -238,6 +243,14 @@ export function crearServidor() {
         const ingesta = JSON.parse(String(opciones.body)) as IngestaDiaria;
         s.ingesta.set(ingesta.fecha, ingesta);
         return json(ingesta);
+      }
+      if (opciones.method === "PUT" && ruta === "/api/cuerpo") {
+        if (!s.conexion) throw new TypeError("Failed to fetch");
+        const registro = JSON.parse(String(opciones.body)) as RegistroCorporal;
+        s.cuerpo = [...s.cuerpo.filter((r) => r.fecha !== registro.fecha), registro].sort((a, b) =>
+          a.fecha.localeCompare(b.fecha)
+        );
+        return json(registro);
       }
       if (ruta === "/api/health") {
         if (!s.conexion) throw new TypeError("Failed to fetch");

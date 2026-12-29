@@ -7,9 +7,9 @@ import {
   useLocation,
   useSearchParams,
 } from "react-router-dom";
-import { Cuerpo } from "../pages/Cuerpo";
 import { Login } from "../pages/Login";
 import { Dia } from "../pantallas/Dia";
+import { Cuerpo } from "../pantallas/cuerpo/Cuerpo";
 import { Hoy } from "../pantallas/hoy/Hoy";
 import { Nutricion } from "../pantallas/nutricion/Nutricion";
 import { Programa } from "../pantallas/Programa";
@@ -76,17 +76,6 @@ function ErrorInesperado() {
   );
 }
 
-// Pantallas que todavía usan el tema anterior.
-function Forge() {
-  return (
-    <div className="forge">
-      <div className="app">
-        <Outlet />
-      </div>
-    </div>
-  );
-}
-
 export const crearRouter = () =>
   createBrowserRouter([
     {
@@ -106,10 +95,7 @@ export const crearRouter = () =>
             </RequiereSesion>
           ),
           children: [
-            {
-              element: <Forge />,
-              children: [{ path: rutas.cuerpo, element: <Cuerpo /> }],
-            },
+            { path: rutas.cuerpo, element: <Cuerpo /> },
             { path: rutas.nutricion, element: <Nutricion /> },
             { path: rutas.hoy, element: <Hoy /> },
             { path: rutas.programa, element: <Programa /> },

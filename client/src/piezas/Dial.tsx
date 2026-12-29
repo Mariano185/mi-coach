@@ -19,11 +19,14 @@ export function Dial({
   valor,
   paso,
   max,
+  cada = 4,
   onCambio,
 }: {
   valor: number;
   paso: number;
   max: number;
+  /** Cada cuántas marcas va una con su número. */
+  cada?: number;
   onCambio: (v: number) => void;
 }) {
   const caja = useRef<HTMLDivElement>(null);
@@ -105,7 +108,8 @@ export function Dial({
   for (let i = -MARCAS; i <= MARCAS; i++) {
     const v = redondear(valor + i * paso);
     if (v < 0 || v > max) continue;
-    const mayor = Math.round(v / paso) % 4 === 0;
+    // El margen es por los decimales: 84,3 / 0,1 da 842,99…
+    const mayor = Math.floor(v / paso + 1e-6) % cada === 0;
     marcas.push(
       <i key={v} className={mayor ? "mayor" : undefined} style={{ left: i * PX }}>
         {mayor ? <b>{num(v)}</b> : null}

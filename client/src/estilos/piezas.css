@@ -235,7 +235,7 @@ html:has(.hoja[open]) { overflow: hidden; }
 /* ---------- Leyenda y tabla de un gráfico ---------- */
 .leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 13px; color: var(--tenue); }
 .leyenda span { display: inline-flex; align-items: center; gap: 7px; }
-.leyenda i { width: 10px; height: 10px; border-radius: 3px; }
+.leyenda i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
 .leyenda b { color: var(--texto); }
 
 .tabla-caja { max-height: 260px; overflow: auto; }
@@ -250,6 +250,7 @@ html:has(.hoja[open]) { overflow: hidden; }
 .linea svg:focus:not(:focus-visible) { outline: 0; }
 .linea text { font-size: 12px; fill: var(--tenue); font-variant-numeric: tabular-nums; }
 .linea__grilla { stroke: var(--linea); }
+.linea__crudo { fill: var(--apagado); }
 .linea__cursor { stroke: var(--apagado); stroke-dasharray: 3 3; }
 .linea__marca circle { fill: var(--sup); stroke-width: 2.5; }
 .linea .linea__marca text { font-weight: 680; fill: var(--texto); paint-order: stroke; stroke: var(--sup); stroke-width: 4px; }

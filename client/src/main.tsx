@@ -11,6 +11,7 @@ import "./estilos/piezas.css";
 import "./estilos/implemento.css";
 import "./estilos/hoy.css";
 import "./estilos/nutricion.css";
+import "./estilos/cuerpo.css";
 import "./estilos/programa.css";
 import "./estilos/dia.css";
 import "./estilos/ejercicio.css";

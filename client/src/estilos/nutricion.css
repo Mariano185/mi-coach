@@ -15,7 +15,7 @@
 .tira-dias b { color: var(--texto); font-variant-numeric: tabular-nums; }
 
 /* ---------- El día ---------- */
-.nutricion { display: grid; gap: 24px; }
+.nutricion { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; }
 .nutricion aside { display: grid; align-content: start; gap: 12px; }
 .nutricion__kcal { font-size: clamp(56px, 21vw, 92px); line-height: 1; font-weight: 840; font-stretch: 122%; letter-spacing: -0.03em; }
 .nutricion__kcal small { font-size: 0.3em; font-weight: 600; font-stretch: 100%; letter-spacing: 0; color: var(--tenue); }

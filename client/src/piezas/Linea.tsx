@@ -67,6 +67,8 @@ interface Props<P extends PuntoDeLinea> {
   color: string;
   /** Qué es la medida, para lectores de pantalla. */
   etiqueta: string;
+  /** El dato de cada fecha, si la línea es un promedio: se dibuja como puntos sueltos. */
+  crudo?: (p: P) => number;
   /** Punto que se marca siempre, con su texto. */
   marca?: { indice: number; texto: string };
   /** Lo que se muestra del punto elegido. */
@@ -79,6 +81,7 @@ export function Linea<P extends PuntoDeLinea>({
   puntos,
   color,
   etiqueta,
+  crudo,
   marca,
   detalle,
   enPalabras,
@@ -102,7 +105,7 @@ export function Linea<P extends PuntoDeLinea>({
   const fin = puntos.length - 1;
   const elegido = tocado == null ? fin : Math.min(tocado, fin);
   const m = { ancho, alto: 210, izq: 38, der: 14, arriba: 26, abajo: 26 };
-  const marcas = marcasDeEje(puntos.map((p) => p.y));
+  const marcas = marcasDeEje(puntos.flatMap((p) => (crudo ? [p.y, crudo(p)] : [p.y])));
   const { x, y, trazo } = escala(puntos, marcas[0], marcas[marcas.length - 1], m);
   const base = m.alto - m.abajo;
   const conAnio = puntos[0].fecha.slice(0, 4) !== puntos[fin].fecha.slice(0, 4);
@@ -170,6 +173,11 @@ export function Linea<P extends PuntoDeLinea>({
           ) : null}
           <path d={`${trazo} L${x(fin)} ${base} L${x(0)} ${base}Z`} fill={`url(#${degrade})`} />
           <path className="linea__trazo" d={trazo} pathLength={1} stroke={color} />
+          {crudo
+            ? puntos.map((p, i) => (
+                <circle key={p.fecha} className="linea__crudo" cx={x(i)} cy={y(crudo(p))} r={2.6} />
+              ))
+            : null}
           <line className="linea__cursor" x1={x(elegido)} x2={x(elegido)} y1={m.arriba} y2={base} />
           {marca ? (
             <g className="linea__marca">

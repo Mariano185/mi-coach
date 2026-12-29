@@ -1,5 +1,6 @@
 import { HojaAjustes } from "./HojaAjustes";
 import { HojaBasico } from "./HojaBasico";
+import { HojaCuerpo } from "./HojaCuerpo";
 import { HojaIngesta } from "./HojaIngesta";
 import { HojaTrac } from "./HojaTrac";
 import { useHoja } from "./useHoja";
@@ -14,6 +15,8 @@ export function Hojas() {
       return <HojaTrac key={hoja.valor} fecha={hoja.valor} onCerrar={cerrar} />;
     case "ingesta":
       return <HojaIngesta key={hoja.valor} fecha={hoja.valor} onCerrar={cerrar} />;
+    case "cuerpo":
+      return <HojaCuerpo key={hoja.valor} fecha={hoja.valor} onCerrar={cerrar} />;
     case "basico":
       return <HojaBasico key={hoja.valor} id={Number(hoja.valor ?? NaN)} onCerrar={cerrar} />;
     default:
