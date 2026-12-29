@@ -2,22 +2,25 @@
 
 App **single-user, local-first** para programar y registrar entrenamientos de powerbuilding.
 
-La idea central: un **coach** prescribe semanas estructuradas (mesociclo → semana → día → ejercicio → serie con objetivos de peso/reps/RPE) a través de la API, y el **atleta** completa los valores reales de cada serie desde la UI web (instalable como PWA en el celular). Los días entrenados, el dashboard y el análisis salen de esos mismos datos — sin doble carga.
+La idea central: un **coach** prescribe semanas estructuradas (mesociclo → semana → día → ejercicio → serie con objetivos de peso/reps/RPE) a través de la API, y el **atleta** completa los valores reales de cada serie desde la UI web (instalable como PWA en el celular). Los días entrenados, los récords y el análisis salen de esos mismos datos — sin doble carga.
 
 El coach puede ser **cualquier agente de IA** (Claude, ChatGPT, Gemini, un script propio…) o un humano con `curl`: solo necesita hacer requests HTTP con una API key. La app no depende de ningún proveedor de IA.
 
 ## Features
 
-- **Programa estructurado** con drill-down semana → día → ejercicio, tabs Objetivo/Real por serie, autosave con indicador de sincronización.
-- **Días entrenados** derivados automáticamente: un día cuenta como entrenado apenas completás la primera serie (fecha y hora se autosetean). Se consultan en Programas (semana → día → ejercicio).
-- **Dashboard** con e1RM estimado por básico (serie proyectada al fallo con el RPE + tabla RTS), tendencia de peso corporal (promedio móvil 7 días) y volumen semanal.
-- **Peso**: registro de peso corporal (todavía con los campos viejos de kcal objetivo, proteína, hambre y digestión, que se van cuando la pestaña pase a ser Cuerpo).
-- **Nutrición**: carga de la Ingesta diaria (kcal, proteína, carbohidratos y grasas que da MyFitnessPal al cerrar el día, más un comentario opcional), una por fecha. Arriba, el Objetivo nutricional que pautó el coach para esa fecha, con su nota y cuatro barras animadas (cargado / objetivo, marcadas al pasarse).
+- **Hoy**: el Día que toca con su avance, el Trac y la nutrición del día, el e1RM de los tres básicos con su historial (serie proyectada al fallo con el RPE + tabla RTS), el peso corporal y las series por músculo de la semana.
+- **Programa**: semanas agrupadas por mesociclo, con los días y su avance.
+- **Entrenar un ejercicio** en una sola pantalla: los discos que van de cada lado de la barra, el objetivo del coach, peso, reps y RPE con botones o teclado, y la última vez que lo hiciste. Se guarda solo, también sin señal, y avisa cuando una serie de un básico es Récord.
+- **Resumen del día** al completarlo: series, duración, tonelaje y Récords.
+- **Días entrenados** derivados automáticamente: un día cuenta como entrenado apenas completás la primera serie (fecha y hora se autosetean). Se consultan en Programa.
+- **Cuerpo**: registro de peso y perímetros opcionales (brazo, pierna, abdomen), con el promedio de los últimos 7 registros y el cambio de cada medida.
+- **Nutrición**: carga de la Ingesta diaria (kcal, proteína, carbohidratos y grasas que da MyFitnessPal al cerrar el día, más un comentario opcional), una por fecha, contra el Objetivo nutricional que pautó el coach para esa fecha. Suma los Pasos diarios que manda el atajo de iOS.
 - **Trac**: tracker diario de bienestar/recuperación (fatiga por patrón, sueño, motivación, técnica) en escala 1–5.
 - **Mesociclos**: agrupador de semanas con numeración propia por bloque.
 - **Endpoint de análisis para el coach** (`/api/coach/analisis`): progresión de e1RM, RPE, volumen, frecuencia y bienestar en un solo JSON.
 - **Auth** simple de un solo usuario: password + cookie, y una API key (`X-Coach-Key`) para el coach.
-- **PWA con soporte offline** (solo lectura): instalada en la pantalla de inicio, la rutina queda disponible aunque se caiga el internet o el server. Ver [Modo offline](#modo-offline-pwa) más abajo.
+- **PWA con soporte offline**: instalada en la pantalla de inicio, podés ver la rutina y cargar series aunque se caiga el internet o el server. Ver [Modo offline](#modo-offline-pwa) más abajo.
+- **Tema claro y oscuro**, según el sistema o a elección. Se usa en el teléfono y en escritorio.
 
 ## Stack
 
@@ -42,7 +45,7 @@ Otros scripts:
 
 - `npm run build` — compila server (tsc) + client (vite build).
 - `npm run serve` — modo producción: un solo proceso en :3001 sirve la API y el `client/dist` como SPA.
-- `npm test` — tests de la API (vitest + supertest, DB en memoria) y de la pantalla de ejercicio del client, con la red simulada (vitest + jsdom).
+- `npm test` — tests de la API (vitest + supertest, DB en memoria) y de las pantallas del client, con la red simulada (vitest + jsdom).
 
 Variables de entorno útiles:
 
@@ -60,17 +63,20 @@ Guía completa (systemd, datos persistentes, backups, acceso remoto con Tailscal
 
 ## Modo offline (PWA)
 
-La app funciona como guardavidas si se corta el internet, el homelab o el server mientras estás
-entrenando: la rutina que ya viste queda disponible sin conexión, y un banner rojo avisa
-"Trabajando en modo offline" apenas no logra hablar con el server (ya sea porque no hay red o
-porque el server está caído con internet funcionando).
+Si se corta el internet, el homelab o el server mientras estás entrenando, la app sigue andando y
+avisa "Sin conexión" apenas no logra hablar con el server (ya sea porque no hay red o porque el
+server está caído con internet funcionando).
 
-**Alcance: solo lectura.** Podés *ver* tu rutina offline. Cargar series sin conexión y que se
-sincronicen solas al volver la red **no está soportado** — si intentás completar una serie
-offline, va a fallar con un error (no se pierde nada, pero tampoco se guarda hasta que vuelva la
-conexión).
+- **Ver**: la última semana y el resto de su mesociclo, con sus días y ejercicios. Las demás
+  pantallas muestran lo último que se leyó.
+- **Cargar series**: quedan en el teléfono, aunque cierres la app, y se envían solas al volver la
+  conexión con la hora en que las cargaste ([ADR 0004](docs/adr/0004-series-sin-senal.md)). Mientras
+  tanto no tienen e1RM ni aviso de Récord. iOS no envía nada con la app cerrada: hay que volver a
+  abrirla. Si el server rechaza una serie (por ejemplo, porque el coach la borró), la app avisa cuál.
+- **Lo demás necesita conexión**: ingesta, Trac, registro corporal, notas y fecha del día avisan que
+  no se pudieron guardar y conservan lo escrito para reintentar.
 
-**Probado en iOS/iPhone.** Otros sistemas (Android) no están verificados.
+**Pensado para iOS/iPhone.** Otros sistemas (Android) no están verificados.
 
 ### Requisito: instalarla en la pantalla de inicio
 
@@ -88,10 +94,9 @@ WebKit). Las apps instaladas en la pantalla de inicio están exentas de ese borr
 
 ### Cómo se ceba el cache
 
-Con conexión, al abrir el Dashboard la app precarga en segundo plano la semana activa completa
-(días y ejercicios) para que esté disponible offline sin que tengas que acordarte de abrir cada
-pantalla manualmente antes de ir al gimnasio. Igual conviene, la primera vez que instalás la
-PWA, navegar un poco por Programas con internet antes de confiar en el modo offline.
+Con conexión, al abrir cualquier pantalla la app baja en segundo plano la última semana y después
+el resto de su mesociclo, sin que tengas que abrir cada día antes de ir al gimnasio. La primera vez
+que instalás la PWA, dejala abierta un momento con internet antes de confiar en el modo offline.
 
 ### Actualizaciones
 
@@ -191,14 +196,17 @@ mi-coach/
 │   ├── index.ts            arranque Express, guard de auth, static SPA
 │   ├── auth.ts             login por password + X-Coach-Key + X-Device-Key
 │   ├── routes/             exercises · cuerpo · program · mesociclos
-│   │                       stats · coach · trac · ingesta · pasos
+│   │                       stats · coach · trac · ingesta · nutricion · pasos
 │   └── test/               tests de API (vitest + supertest)
 ├── client/src/
-│   ├── App.tsx             router + SWRConfig + guard de login
-│   ├── api.ts              cliente HTTP tipado
-│   ├── swr.ts              swrFetcher, swrKeys, swrConfig
-│   ├── pages/              Dashboard · Nutricion · Cuerpo · Programs · Trac · Login
-│   └── pages/program/      WeekView · DayView · ExerciseView
+│   ├── marco/              rutas, navegación, avisos, sesión y transiciones
+│   ├── pantallas/          Hoy · Programa · Día · Ejercicio · Resumen · Nutrición · Cuerpo · Ingreso
+│   ├── hojas/              formularios y detalles que se abren sobre una pantalla
+│   ├── piezas/             barra con discos, regla, gráfico, íconos…
+│   ├── registro/           series pendientes, envío y lecturas sin conexión
+│   ├── estilos/            CSS, uno por pantalla más los compartidos
+│   ├── api.ts · swr.ts     cliente HTTP tipado y claves de cache
+│   └── test/               server simulado y ayudas para los tests
 ├── client/public/          favicon, íconos PWA, manifest
 └── docs/deploy/            systemd service + guía de deploy + Tailscale opcional + atajo de pasos
 ```

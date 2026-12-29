@@ -1,7 +1,7 @@
 # Nutrición — pautar el Objetivo nutricional
 
 El **Objetivo nutricional** es parte del plan de una **Semana de programa**, igual que las series:
-lo pautás vos, en la semana, y el atleta lo ve arriba de la pantalla Nutrición con cuatro barras
+lo pautás vos, en la semana, y el atleta lo ve arriba de la pantalla Nutrición
 (kcal, proteína, carbohidratos y grasas) contra lo que cargó ese día. El atleta no lo edita.
 
 ## Qué mandar

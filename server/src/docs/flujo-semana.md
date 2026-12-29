@@ -289,12 +289,12 @@ la library; `200` con `sesiones: []` y la metadata del ejercicio si existe pero 
 
 Cada ejercicio tiene **dos niveles de prescripción**:
 
-**Nivel ejercicio** — se muestra como resumen en la card del día y como fallback de la columna "Carga sugerida":
+**Nivel ejercicio** — se muestra como resumen en la pantalla del día y como fallback del objetivo de cada serie:
 - `reps_text` — string libre de resumen, ej. `"6-8"` o `"3×5"`
 - `carga_text` — string libre, ej. `"~82.5 kg"` o `"~70% 1RM"`
 - `rpe_text` — string libre, ej. `"7-8"`
 
-**Nivel serie** — se muestra en la pestaña **Objetivo** del ejercicio, una fila por serie:
+**Nivel serie** — se muestra en la pantalla del ejercicio, junto a lo que el atleta carga en esa serie:
 - `target_reps` — número entero, la meta de reps de esa serie concreta
 - `target_rpe` — número decimal, el RPE objetivo de esa serie concreta
 - `target_peso` — número (kg), la **carga objetivo de esa serie concreta**
