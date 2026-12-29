@@ -1,8 +1,9 @@
 import { useState, type CSSProperties } from "react";
 import useSWR from "swr";
 import { api } from "../api";
-import { fechaPasada, hoyLocal } from "../fecha";
+import { fechaPasada } from "../fecha";
 import { avisar } from "../piezas/avisar";
+import { CampoFecha } from "../piezas/CampoFecha";
 import { swrKeys } from "../swr";
 import { ITEMS_TRAC, TRAC, type ClaveTrac, type ItemTrac } from "../trac";
 import type { TracEntry, UpsertTracInput } from "../types";
@@ -73,14 +74,11 @@ export function HojaTrac({ fecha: pedida, onCerrar }: { fecha: string | null; on
     >
       <label className="campo">
         <span>Fecha</span>
-        <input
-          type="date"
-          value={fecha}
-          max={hoyLocal()}
+        <CampoFecha
+          valor={fecha}
           disabled={guardando}
-          onChange={(e) => {
-            if (!e.target.value) return;
-            setFecha(e.target.value);
+          onCambio={(nueva) => {
+            setFecha(nueva);
             setElegidos({});
             setFalla(null);
           }}

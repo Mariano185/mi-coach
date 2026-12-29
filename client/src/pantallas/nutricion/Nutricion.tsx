@@ -4,6 +4,7 @@ import { fechaCorta, fechaLarga, fechaPasada, hoyLocal, sumarDias } from "../../
 import { useHoja } from "../../hojas/useHoja";
 import { kcalDeMacros, MACROS } from "../../macros";
 import { num } from "../../numero";
+import { CampoFecha } from "../../piezas/CampoFecha";
 import { Notas } from "../../piezas/Notas";
 import { swrKeys } from "../../swr";
 import type { IngestaDiaria, NutricionDia, NutricionRangoDia, ObjetivoNutricional } from "../../types";
@@ -42,12 +43,7 @@ export function Nutricion() {
         </div>
         <label className="campo nutricion__fecha">
           <span className="solo-lector">Ir a otra fecha</span>
-          <input
-            type="date"
-            value={fecha}
-            max={hoy}
-            onChange={(e) => e.target.value && irA(fechaPasada(e.target.value))}
-          />
+          <CampoFecha valor={fecha} onCambio={irA} />
         </label>
       </header>
       <Tira fechas={fechas} porFecha={porFecha} elegida={fecha} onElegir={irA} />

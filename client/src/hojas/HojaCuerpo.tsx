@@ -1,10 +1,11 @@
 import { useState } from "react";
 import useSWR, { mutate as mutarClave } from "swr";
 import { api } from "../api";
-import { fechaPasada, hoyLocal } from "../fecha";
+import { fechaPasada } from "../fecha";
 import { mediciones, PERIMETROS, type ClavePerimetro } from "../perimetros";
 import { num } from "../numero";
 import { avisar } from "../piezas/avisar";
+import { CampoFecha } from "../piezas/CampoFecha";
 import { Dial } from "../piezas/Dial";
 import { Paso } from "../piezas/Paso";
 import { swrKeys } from "../swr";
@@ -99,14 +100,11 @@ export function HojaCuerpo({ fecha: pedida, onCerrar }: { fecha: string | null; 
     >
       <label className="campo">
         <span>Fecha</span>
-        <input
-          type="date"
-          value={fecha}
-          max={hoyLocal()}
+        <CampoFecha
+          valor={fecha}
           disabled={guardando}
-          onChange={(e) => {
-            if (!e.target.value) return;
-            setFecha(fechaPasada(e.target.value));
+          onCambio={(nueva) => {
+            setFecha(nueva);
             setEscrito({});
             setInvalidos([]);
             setFalla(null);

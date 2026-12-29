@@ -51,7 +51,6 @@ export const TRAC: Array<{ grupo: string; items: ItemTrac[] }> = [
         ],
       },
       {
-        // No confundir con sessions.motivacion: otra tabla y escala de 1 a 10.
         clave: "motivacion",
         nombre: "Motivación",
         corto: "Motiv.",
