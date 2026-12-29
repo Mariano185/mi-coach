@@ -9,6 +9,7 @@ import "./estilos/base.css";
 import "./estilos/marco.css";
 import "./estilos/piezas.css";
 import "./estilos/implemento.css";
+import "./estilos/dia.css";
 import "./estilos/ejercicio.css";
 import "./estilos/resumen.css";
 import "./estilos/trac.css";

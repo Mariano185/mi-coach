@@ -127,7 +127,7 @@ describe("sin señal", () => {
     await escribir(1, REPS, "5");
 
     await abrirApp(RUTAS.dia);
-    expect(within(screen.getByRole("button", { name: /Banca/ })).getByText(/1\/3/)).toBeTruthy();
+    expect(screen.getByRole("img", { name: "1 de 3 series hechas" })).toBeTruthy();
     expect((document.querySelector('input[type="date"]') as HTMLInputElement).value).toBe("2026-12-29");
 
     await abrirApp(RUTAS.semana);

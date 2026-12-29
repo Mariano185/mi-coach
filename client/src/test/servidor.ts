@@ -2,6 +2,7 @@
 // ejercicios y guarda las series como el real, para que releer devuelva lo guardado.
 import { vi } from "vitest";
 import type {
+  ProgramDayDetail,
   ProgramExerciseDetail,
   ProgramSet,
   ProgresionEjercicioSerie,
@@ -65,7 +66,9 @@ export function crearServidor() {
     /** Con un e1RM mayor a este, la serie es Récord. */
     mejorE1rm: null as number | null,
     records: [] as ResumenDia["records"],
-    notasAtleta: null as string | null,
+    /** Lo que cambia del día respecto del de siempre, y cada cambio que llegó. */
+    dia: {} as Partial<ProgramDayDetail>,
+    cambiosDelDia: [] as Array<Partial<ProgramDayDetail>>,
     trac: new Map<string, Partial<TracEntry>>(),
     /** Sesiones anteriores, las mismas para los dos ejercicios. */
     sesiones: [] as Array<{ fecha: string; series: Array<Partial<ProgresionEjercicioSerie>> }>,
@@ -105,7 +108,7 @@ export function crearServidor() {
   };
   const dia = () => ({
     id: 2, week_id: 1, dia: 1, tipo: null, titulo: "Empuje", warmup: null, notas: null,
-    notas_atleta: s.notasAtleta, fecha: null, hora_inicio: null, hora_fin: null, orden: 0,
+    notas_atleta: null, fecha: null, hora_inicio: null, hora_fin: null, orden: 0, ...s.dia,
   });
 
   function leer(ruta: string, series: ProgramSet[]): unknown {
@@ -182,7 +185,9 @@ export function crearServidor() {
 
       if (opciones.method === "PATCH" && ruta === "/api/program/days/2") {
         if (!s.conexion) throw new TypeError("Failed to fetch");
-        s.notasAtleta = (JSON.parse(String(opciones.body)) as { notas_atleta: string | null }).notas_atleta;
+        const cambios = JSON.parse(String(opciones.body)) as Partial<ProgramDayDetail>;
+        s.cambiosDelDia.push(cambios);
+        Object.assign(s.dia, cambios);
         return json(dia());
       }
       if (opciones.method === "PUT" && ruta === "/api/trac") {

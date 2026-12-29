@@ -199,3 +199,19 @@ html:has(.hoja[open]) { overflow: hidden; }
 .campo :is(input, textarea) { display: block; width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; font-size: 16px; border: 1px solid var(--linea); border-radius: 10px; background: var(--sup2); transition: border-color 0.15s, box-shadow 0.15s; }
 .campo textarea { resize: vertical; line-height: 1.45; }
 .campo :is(input, textarea):focus { outline: 0; border-color: var(--foco); box-shadow: 0 0 0 3px color-mix(in srgb, var(--foco) 28%, transparent); }
+.bloque > .campo > span:first-child { margin-bottom: 10px; font-size: 15px; font-weight: 680; color: var(--texto); }
+
+/* ---------- Filas que llevan a otra pantalla ---------- */
+.filas { display: grid; gap: 2px; border-radius: 14px; overflow: hidden; }
+.filas :focus-visible { outline-offset: -3px; }
+
+.tipo { display: inline-block; padding: 1px 8px; border-radius: 6px; font-size: 13px; font-weight: 580; color: var(--texto); background: var(--sup3); }
+
+/* ---------- Bloque que se abre y se cierra ---------- */
+.plegable { padding: 0; }
+.plegable summary { display: flex; align-items: center; justify-content: space-between; min-height: 54px; padding: 8px 18px; border-radius: 14px; list-style: none; cursor: pointer; }
+.plegable summary::-webkit-details-marker { display: none; }
+.plegable summary .bloque__titulo { margin: 0; }
+.plegable summary .icono { transition: rotate 0.3s var(--sale); }
+.plegable[open] summary .icono { rotate: 180deg; }
+.plegable > .notas { padding: 0 18px 18px; }

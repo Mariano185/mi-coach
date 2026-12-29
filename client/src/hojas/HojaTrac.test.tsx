@@ -21,13 +21,6 @@ beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-12-29T18:00:00-03:00"));
   servidor = crearServidor();
-  // jsdom no tiene <dialog> modal.
-  HTMLDialogElement.prototype.showModal = function () {
-    this.open = true;
-  };
-  HTMLDialogElement.prototype.close = function () {
-    this.open = false;
-  };
 });
 afterEach(() => {
   vi.useRealTimers();

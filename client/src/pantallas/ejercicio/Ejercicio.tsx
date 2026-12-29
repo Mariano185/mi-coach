@@ -52,7 +52,7 @@ function siguiente(dia: ProgramDayDetail | undefined, id: number): ProgramExerci
 function EnDetalle({ ej, dia }: { ej: EjercicioVisto; dia: ProgramDayDetail | undefined }) {
   const orden = dia?.exercises.findIndex((e) => e.id === ej.id) ?? -1;
   const cabecera = (
-    <header className="serie__cabecera">
+    <header className="cabecera-sub">
       <Enlace to={rutas.dia(ej.day_id)} end dir="atras" className="redondo" aria-label="Volver al día">
         <Icono n="atras" />
       </Enlace>
@@ -142,7 +142,7 @@ function Series({
       >
         {cabecera}
         <div className="serie__titulo">
-          <h1 ref={titulo} tabIndex={-1}>
+          <h1 ref={titulo} tabIndex={-1} style={{ viewTransitionName: `ej-${ej.id}` }}>
             {ej.nombre}
           </h1>
           <p>

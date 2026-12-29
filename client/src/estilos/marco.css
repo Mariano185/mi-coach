@@ -86,6 +86,10 @@
 .cabecera { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 .cabecera > :first-child { flex: 1; min-width: 0; }
 .cabecera p { color: var(--tenue); }
+.cabecera-sub { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 14px; color: var(--tenue); }
+.cabecera-sub .redondo { color: var(--texto); }
+.cabecera-sub p { flex: 1; min-width: 0; }
+.pagina .cabecera-sub .redondo { background: var(--sup); }
 @media (min-width: 900px) {
   .pagina { padding: 34px 36px 60px; }
 }

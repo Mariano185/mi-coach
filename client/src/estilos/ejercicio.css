@@ -3,9 +3,6 @@
 
 .serie__tarima { position: relative; padding: calc(12px + env(safe-area-inset-top)) 18px 20px; }
 .franjas:has(.franja) + main .serie__tarima { padding-top: 12px; }
-.serie__cabecera { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 14px; color: var(--tenue); }
-.serie__cabecera .redondo { color: var(--texto); }
-.serie__cabecera p { flex: 1; min-width: 0; }
 .serie__titulo { margin-bottom: 22px; }
 .serie__titulo h1 { font-size: 24px; }
 .serie__titulo h1:focus { outline: 0; }

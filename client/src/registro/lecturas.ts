@@ -1,7 +1,8 @@
 // Lecturas del programa con lo cargado en el teléfono ya superpuesto. Las pantallas usan estas
 // y no useSWR directo, para que una serie sin enviar se vea igual en todas.
 import { useMemo } from "react";
-import useSWR, { type SWRResponse } from "swr";
+import useSWR, { mutate, type SWRResponse } from "swr";
+import { api } from "../api";
 import { swrKeys } from "../swr";
 import type { ProgramDayDetail, ProgramExerciseDetail, ProgramWeekDetail } from "../types";
 import { useRegistro, type EstadoRegistro } from "./registro";
@@ -33,3 +34,14 @@ export const useDia = (id: number | null) =>
   useSuperpuesto<ProgramDayDetail, ProgramDayDetail>(id, swrKeys.programDay, superponerDia);
 export const useSemana = (id: number | null) =>
   useSuperpuesto<ProgramWeekDetail, ProgramWeekDetail>(id, swrKeys.programWeek, superponerSemana);
+
+/** Fecha, horas o notas de un día. No pasa por la cola: sin conexión falla y hay que avisar. */
+export async function guardarDia(
+  id: number,
+  cambios: Parameters<typeof api.updateProgramDay>[1]
+): Promise<void> {
+  await api.updateProgramDay(id, cambios);
+  await mutate(swrKeys.programDay(id));
+  // La fecha y las horas también se ven en la semana y en el resumen.
+  void mutate((clave) => typeof clave === "string" && clave.startsWith("/api/program/"));
+}

@@ -64,10 +64,10 @@ describe("notas del atleta", () => {
     enfocar(NOTAS);
     teclear(NOTAS, "Me molestó el hombro");
     await avanzar(1_000);
-    expect(servidor.notasAtleta).toBeNull();
+    expect(servidor.cambiosDelDia).toEqual([]);
     soltar();
     await avanzar(500);
-    expect(servidor.notasAtleta).toBe("Me molestó el hombro");
+    expect(servidor.cambiosDelDia).toEqual([{ notas_atleta: "Me molestó el hombro" }]);
   });
 
   it("si no se pudieron guardar avisa y no se pierde lo escrito", async () => {
