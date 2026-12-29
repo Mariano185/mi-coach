@@ -6,6 +6,7 @@ import type {
   ProgramDayDetail,
   ProgramExerciseDetail,
   ProgramSet,
+  ProgramWeekConAvance,
   ProgramWeekDetail,
 } from "../types";
 import type { EstadoRegistro, Pendiente, Registrada } from "./registro";
@@ -94,6 +95,15 @@ export function superponerDia(dia: ProgramDayDetail, registro: EstadoRegistro): 
       conAvance(e, cambios.filter((c) => c.exercise_id === e.id))
     ),
   };
+}
+
+export function superponerSemanas(
+  semanas: ProgramWeekConAvance[],
+  registro: EstadoRegistro
+): ProgramWeekConAvance[] {
+  const cambios = [...confirmadasDespuesDe(semanas, registro), ...registro.pendientes];
+  if (cambios.length === 0) return semanas;
+  return semanas.map((s) => conAvance(s, cambios.filter((c) => c.week_id === s.id)));
 }
 
 export function superponerSemana(

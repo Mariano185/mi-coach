@@ -116,7 +116,7 @@ export function crearServidor() {
       id: 1, semana: 1, nombre: null, bloque: null, notas: null, fecha_creada: "2026-12-01",
       activa: 1, mesociclo_id: null,
     };
-    if (ruta === "/api/program/weeks") return [semana];
+    if (ruta === "/api/program/weeks?avance=1") return [{ ...semana, ...avance(series) }];
     if (ruta === "/api/mesociclos") return [];
     if (ruta === "/api/auth/status") return { authenticated: true, password_configured: true };
     const progresion = ruta.match(/^\/api\/coach\/progresion\/(\d+)/);

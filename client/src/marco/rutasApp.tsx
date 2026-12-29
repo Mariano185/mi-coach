@@ -11,9 +11,8 @@ import { Cuerpo } from "../pages/Cuerpo";
 import { Dashboard } from "../pages/Dashboard";
 import { Login } from "../pages/Login";
 import { Nutricion } from "../pages/Nutricion";
-import { ProgramIndexRedirect, Programs } from "../pages/Programs";
-import { WeekView } from "../pages/program/WeekView";
 import { Dia } from "../pantallas/Dia";
+import { Programa } from "../pantallas/Programa";
 import { Resumen } from "../pantallas/Resumen";
 import { Ejercicio } from "../pantallas/ejercicio/Ejercicio";
 import { VersionNueva } from "./Avisos";
@@ -113,16 +112,10 @@ export const crearRouter = () =>
                 { path: rutas.hoy, element: <Dashboard /> },
                 { path: rutas.nutricion, element: <Nutricion /> },
                 { path: rutas.cuerpo, element: <Cuerpo /> },
-                {
-                  path: rutas.programa,
-                  element: <Programs />,
-                  children: [
-                    { index: true, element: <ProgramIndexRedirect /> },
-                    { path: "semanas/:weekId", element: <WeekView /> },
-                  ],
-                },
               ],
             },
+            { path: rutas.programa, element: <Programa /> },
+            { path: "/programa/semanas/:weekId", element: <Programa /> },
             { path: "/programa/dias/:dayId", element: <Dia /> },
             {
               path: "/programa/dias/:dayId/ejercicios/:exerciseId",

@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { mutate } from "swr";
 import { useConnectivity } from "../connectivity";
 import { swrFetcher, swrKeys } from "../swr";
+import { ultimaCreada } from "./lecturas";
 import type { ProgramDayDetail, ProgramWeek, ProgramWeekDetail } from "../types";
 
 async function bajar<T>(clave: string): Promise<T> {
@@ -30,13 +31,16 @@ async function precargar(cancelado: () => boolean): Promise<void> {
     bajar<ProgramWeek[]>(swrKeys.programWeeks()),
     bajar(swrKeys.mesociclos()),
   ]);
-  const porCreacion = [...semanas].sort((a, b) => b.id - a.id);
-  const ultima = porCreacion[0];
-  const delMesociclo = porCreacion.filter((s) => s.mesociclo_id === ultima.mesociclo_id);
+  const ultima = ultimaCreada(semanas);
+  if (!ultima) return;
+  const delMesociclo = semanas
+    .filter((s) => s.mesociclo_id === ultima.mesociclo_id)
+    .sort((a, b) => b.id - a.id);
 
   for (const { id } of delMesociclo) {
     if (cancelado()) return;
     const semana = await bajar<ProgramWeekDetail>(swrKeys.programWeek(id));
+    await bajar(swrKeys.programVolumen(id));
     for (const d of semana.days) {
       if (cancelado()) return;
       const dia = await bajar<ProgramDayDetail>(swrKeys.programDay(d.id));

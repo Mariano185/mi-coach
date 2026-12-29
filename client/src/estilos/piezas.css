@@ -215,3 +215,17 @@ html:has(.hoja[open]) { overflow: hidden; }
 .plegable summary .icono { transition: rotate 0.3s var(--sale); }
 .plegable[open] summary .icono { rotate: 180deg; }
 .plegable > .notas { padding: 0 18px 18px; }
+
+/* ---------- Aro de avance ---------- */
+.aro { position: relative; flex: none; display: inline-grid; place-items: center; }
+.aro > svg { position: absolute; inset: 0; }
+.aro > span { position: relative; display: grid; place-items: center; font-size: 17px; font-stretch: 114%; }
+.aro__arco { transition: stroke-dashoffset 0.9s var(--sale); animation: aro-llena 0.9s var(--sale); }
+@keyframes aro-llena { from { stroke-dashoffset: var(--largo); } }
+
+/* ---------- Lista para elegir ---------- */
+.elegir { position: relative; flex: none; display: inline-flex; align-items: center; max-width: 60%; min-height: 44px; padding: 0 12px 0 14px; border-radius: 11px; background: var(--sup); font-weight: 600; }
+.elegir select { appearance: none; min-width: 0; margin-right: -16px; padding: 10px 24px 10px 0; border: 0; outline: 0; background: none; font-size: 16px; text-overflow: ellipsis; cursor: pointer; }
+.elegir option { color: #14161b; background: #fff; }
+.elegir .icono { pointer-events: none; }
+.elegir:focus-within { outline: 2.5px solid var(--foco); outline-offset: 2px; }

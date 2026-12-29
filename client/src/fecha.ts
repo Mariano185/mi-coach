@@ -15,6 +15,15 @@ export function horaLocal(d: Date): string {
     .join(":");
 }
 
+/** "mié 23 dic", o "mié 23 dic 2025" si no es de este año. */
+export function fechaCorta(fecha: string): string {
+  const d = new Date(`${fecha}T12:00:00`);
+  const parte = (o: Intl.DateTimeFormatOptions) =>
+    d.toLocaleDateString("es-AR", o).replace(".", "");
+  const anio = d.getFullYear() === new Date().getFullYear() ? "" : ` ${d.getFullYear()}`;
+  return `${parte({ weekday: "short" })} ${d.getDate()} ${parte({ month: "short" })}${anio}`;
+}
+
 // Días de calendario de `desde` a `hasta`. En UTC, para que un cambio de hora no sume ni reste.
 export const diasEntre = (desde: string, hasta: string): number =>
   Math.round((Date.parse(hasta) - Date.parse(desde)) / 86_400_000);

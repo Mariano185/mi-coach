@@ -131,7 +131,8 @@ describe("sin señal", () => {
     expect((document.querySelector('input[type="date"]') as HTMLInputElement).value).toBe("2026-12-29");
 
     await abrirApp(RUTAS.semana);
-    expect(within(screen.getByRole("button", { name: /Día 1/ })).getByText(/1\/4/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Semana 1, 1 de 4 series" })).toBeTruthy();
+    expect(within(screen.getByRole("link", { name: /Empuje/ })).getByText("1 de 4 series")).toBeTruthy();
   });
 
   it("una serie ya guardada se sigue viendo aunque el cache tenga una lectura anterior", async () => {
