@@ -199,6 +199,9 @@ html:has(.hoja[open]) { overflow: hidden; }
 .campo { display: block; min-width: 0; }
 .campo > span:first-child { display: block; margin-bottom: 6px; font-size: 13px; font-weight: 560; color: var(--tenue); }
 .campo :is(input, textarea) { display: block; width: 100%; min-width: 0; min-height: 46px; padding: 10px 12px; font-size: 16px; border: 1px solid var(--linea); border-radius: 10px; background: var(--sup2); transition: border-color 0.15s, box-shadow 0.15s; }
+/* Con su apariencia nativa, iOS les suma el relleno al ancho (se salen de la tarjeta) y centra el valor. */
+input:is([type="date"], [type="time"]) { -webkit-appearance: none; appearance: none; }
+input::-webkit-date-and-time-value { text-align: left; }
 .campo textarea { resize: none; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--apagado) transparent; line-height: 1.45; }
 .campo :is(input, textarea):focus { outline: 0; border-color: var(--foco); box-shadow: 0 0 0 3px color-mix(in srgb, var(--foco) 28%, transparent); }
 .campo--mal input { border-color: var(--mal); }
@@ -228,8 +231,8 @@ html:has(.hoja[open]) { overflow: hidden; }
 @keyframes aro-llena { from { stroke-dashoffset: var(--largo); } }
 
 /* ---------- Lista para elegir ---------- */
-.elegir { position: relative; flex: none; display: inline-flex; align-items: center; max-width: 60%; min-height: 44px; padding: 0 12px 0 14px; border-radius: 11px; background: var(--sup); font-weight: 600; }
-.elegir select { appearance: none; min-width: 0; margin-right: -16px; padding: 10px 24px 10px 0; border: 0; outline: 0; background: none; font-size: 16px; text-overflow: ellipsis; cursor: pointer; }
+.elegir { position: relative; flex: 0 1 auto; display: inline-flex; align-items: center; min-width: 0; min-height: 44px; padding: 0 12px 0 14px; border-radius: 11px; background: var(--sup); font-weight: 600; }
+.elegir select { appearance: none; min-width: 0; overflow: hidden; white-space: nowrap; margin-right: -16px; padding: 10px 24px 10px 0; border: 0; outline: 0; background: none; font-size: 16px; text-overflow: ellipsis; cursor: pointer; }
 .elegir option { color: var(--texto); background: var(--sup); }
 .elegir .icono { pointer-events: none; }
 .elegir:focus-within { outline: 2.5px solid var(--foco); outline-offset: 2px; }
@@ -237,6 +240,8 @@ html:has(.hoja[open]) { overflow: hidden; }
 /* Donde el navegador deja vestir la lista abierta; en el resto (iPhone incluido) sale la propia. */
 @supports (appearance: base-select) {
   .elegir select, .elegir ::picker(select) { appearance: base-select; }
+  /* Así no hay puntos suspensivos: un nombre largo se esfuma antes de la flecha. */
+  .elegir select { padding-right: 38px; mask-image: linear-gradient(90deg, #000 calc(100% - 38px), transparent calc(100% - 22px)); }
   .elegir select::picker-icon { display: none; }
   .elegir ::picker(select) {
     position-area: block-end span-inline-start;
