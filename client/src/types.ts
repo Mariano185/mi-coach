@@ -504,6 +504,9 @@ export interface NutricionDia {
   pasos: PasosDiarios | null; // solo lectura: los manda el atajo de iOS
 }
 
+// Fila de GET /api/nutricion/rango?desde=&hasta= — una por fecha, cargada o no.
+export type NutricionRangoDia = Pick<NutricionDia, "fecha" | "ingesta" | "objetivo">;
+
 // === Pasos diarios: total de una fecha según Apple Health, los manda un atajo de iOS ===
 // Una fila por fecha; un envío nuevo para la misma fecha la corrige.
 export interface PasosDiarios {

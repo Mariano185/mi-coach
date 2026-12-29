@@ -501,6 +501,9 @@ export interface NutricionDia {
   pasos: PasosDiarios | null; // solo lectura: los manda el atajo de iOS
 }
 
+// Fila de GET /api/nutricion/rango?desde=&hasta= — una por fecha, cargada o no.
+export type NutricionRangoDia = Pick<NutricionDia, "fecha" | "ingesta" | "objetivo">;
+
 // Fila del bloque `ingesta_diaria` de GET /coach/analisis (solo fechas cargadas), con el
 // objetivo que regía ese día (null si todavía no había ninguno).
 export type IngestaDiariaAnalisis = Pick<

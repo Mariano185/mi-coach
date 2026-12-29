@@ -233,6 +233,7 @@ Todas las rutas (salvo las públicas) requieren cookie de sesión o header `X-Co
 | GET/PUT | `/api/trac` | bienestar diario (upsert por fecha) |
 | GET/PUT | `/api/ingesta?fecha=` · `?desde=&hasta=` | Ingesta diaria: una fecha (o `null`), un rango (solo fechas cargadas), upsert por fecha con kcal/proteína/carbos/grasas obligatorios |
 | GET | `/api/nutricion/dia?fecha=` | vista del día de Nutrición: Ingesta diaria + Objetivo nutricional vigente con su nota (ADR 0003) + Pasos diarios (o `null`) |
+| GET | `/api/nutricion/rango?desde=&hasta=` | una fila por fecha (hasta 366), con su Ingesta diaria y el Objetivo nutricional vigente, o `null` |
 | PUT | `/api/pasos` | Pasos diarios `{fecha, pasos}`, upsert por fecha. Acepta sesión, `X-Coach-Key` o `X-Device-Key` (la clave del atajo de iOS, que solo vale acá). Ver `docs/deploy/ATAJO-PASOS.md` |
 | GET/POST/PATCH/DELETE | `/api/mesociclos` · `/:id` | CRUD de mesociclos |
 | GET | `/api/program/hoy` | Día que toca (o `null`) y última semana creada |
