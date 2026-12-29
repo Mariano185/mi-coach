@@ -1,18 +1,17 @@
 import { useState, type CSSProperties } from "react";
 import useSWR from "swr";
 import { api } from "../api";
-import { hoyLocal } from "../fecha";
+import { fechaPasada, hoyLocal } from "../fecha";
 import { avisar } from "../piezas/avisar";
 import { swrKeys } from "../swr";
 import { ITEMS_TRAC, TRAC, type ClaveTrac, type ItemTrac } from "../trac";
 import type { TracEntry, UpsertTracInput } from "../types";
 import { Hoja } from "./Hoja";
 
-const FECHA = /^\d{4}-\d{2}-\d{2}$/;
 type Valores = Record<ClaveTrac, number | null>;
 
 export function HojaTrac({ fecha: pedida, onCerrar }: { fecha: string | null; onCerrar: () => void }) {
-  const [fecha, setFecha] = useState(pedida && FECHA.test(pedida) ? pedida : hoyLocal());
+  const [fecha, setFecha] = useState(() => fechaPasada(pedida));
   // Solo lo que se tocó: lo demás sigue siendo lo guardado de esa fecha.
   const [elegidos, setElegidos] = useState<Partial<Valores>>({});
   const [guardando, setGuardando] = useState(false);

@@ -1,9 +1,13 @@
 // Server simulado en el borde HTTP: reemplaza a fetch y nada más. Tiene un día con dos
 // ejercicios y guarda las series como el real, para que releer devuelva lo guardado.
 import { vi } from "vitest";
+import { sumarDias } from "../fecha";
 import type {
   BasicE1rm,
   DiaQueToca,
+  IngestaDiaria,
+  ObjetivoNutricional,
+  PasosDiarios,
   ProgramDayCard,
   ProgramDayDetail,
   ProgramExerciseDetail,
@@ -77,6 +81,10 @@ export function crearServidor() {
     /** Lo que el server cree que toca. */
     toca: { fecha: "2026-12-29", week_id: 1, day_id: 2 } as DiaQueToca,
     trac: new Map<string, Partial<TracEntry>>(),
+    ingesta: new Map<string, IngestaDiaria>(),
+    /** El mismo para todas las fechas. */
+    objetivo: null as ObjetivoNutricional | null,
+    pasos: new Map<string, PasosDiarios>(),
     /** Los básicos, como los resume /api/stats. */
     basicos: [] as BasicE1rm[],
     /** Sesiones anteriores, las mismas para los dos ejercicios. */
@@ -120,6 +128,10 @@ export function crearServidor() {
     notas_atleta: null, fecha: null, hora_inicio: null, hora_fin: null, orden: 0, ...s.dia,
   });
 
+  const nutricion = (fecha: string) => ({
+    fecha, ingesta: s.ingesta.get(fecha) ?? null, objetivo: s.objetivo,
+  });
+
   function leer(ruta: string, series: ProgramSet[]): unknown {
     const semana = {
       id: 1, semana: 1, nombre: null, bloque: null, notas: null, fecha_creada: "2026-12-01",
@@ -130,7 +142,14 @@ export function crearServidor() {
     if (ruta === "/api/program/hoy") return s.toca;
     if (ruta === "/api/stats") return { basicos: s.basicos, tendencia_peso: [], volumen_semanal: [] };
     if (ruta.startsWith("/api/nutricion/dia")) {
-      return { fecha: ruta.slice(-10), ingesta: null, objetivo: null, pasos: null };
+      const fecha = ruta.slice(-10);
+      return { ...nutricion(fecha), pasos: s.pasos.get(fecha) ?? null };
+    }
+    const rango = ruta.match(/^\/api\/nutricion\/rango\?desde=(.+)&hasta=(.+)$/);
+    if (rango) {
+      const filas = [];
+      for (let f = rango[1]; f <= rango[2]; f = sumarDias(f, 1)) filas.push(nutricion(f));
+      return filas;
     }
     if (ruta === "/api/auth/status") return { authenticated: true, password_configured: true };
     const progresion = ruta.match(/^\/api\/coach\/progresion\/(\d+)/);
@@ -213,6 +232,12 @@ export function crearServidor() {
         const trac = JSON.parse(String(opciones.body)) as TracEntry;
         s.trac.set(trac.fecha, trac);
         return json(trac);
+      }
+      if (opciones.method === "PUT" && ruta === "/api/ingesta") {
+        if (!s.conexion) throw new TypeError("Failed to fetch");
+        const ingesta = JSON.parse(String(opciones.body)) as IngestaDiaria;
+        s.ingesta.set(ingesta.fecha, ingesta);
+        return json(ingesta);
       }
       if (ruta === "/api/health") {
         if (!s.conexion) throw new TypeError("Failed to fetch");

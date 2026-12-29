@@ -32,6 +32,8 @@ export const swrKeys = {
   ingesta: (fecha: string) => `/api/ingesta?fecha=${fecha}`,
   cuerpo: () => "/api/cuerpo",
   nutricionDia: (fecha: string) => `/api/nutricion/dia?fecha=${fecha}`,
+  nutricionRango: (desde: string, hasta: string) =>
+    `/api/nutricion/rango?desde=${desde}&hasta=${hasta}`,
 } as const;
 
 // Si lo que llega es igual a lo que ya estaba, SWR conserva el objeto viejo: hay que pasarle la

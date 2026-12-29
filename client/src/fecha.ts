@@ -50,3 +50,10 @@ export function hace(fecha: string, hoy = hoyLocal()): string {
   if (dias === 1) return "ayer";
   return dias < 21 ? `hace ${dias} días` : `hace ${Math.round(dias / 7)} semanas`;
 }
+
+/** La fecha pedida en una dirección, o la de hoy si falta, está mal escrita o todavía no llegó. */
+export function fechaPasada(pedida: string | null): string {
+  const hoy = hoyLocal();
+  if (!pedida || !/^\d{4}-\d{2}-\d{2}$/.test(pedida) || pedida > hoy) return hoy;
+  return sumarDias(pedida, 0) === pedida ? pedida : hoy;
+}
