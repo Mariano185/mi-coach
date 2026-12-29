@@ -5,12 +5,15 @@ import useSWR, { mutate, type SWRResponse } from "swr";
 import { api } from "../api";
 import { swrKeys } from "../swr";
 import type {
+  DiaQueToca,
   ProgramDayDetail,
   ProgramExerciseDetail,
   ProgramWeekConAvance,
   ProgramWeekDetail,
 } from "../types";
 import { useRegistro, type EstadoRegistro } from "./registro";
+import { fechaDeLectura } from "../api";
+import { hoyLocal } from "../fecha";
 import {
   superponerDia,
   superponerEjercicio,
@@ -53,6 +56,44 @@ export function useSemanas(): Omit<SWRResponse<ProgramWeekConAvance[]>, "data"> 
   const registro = useRegistro();
   const vista = useMemo(() => data && superponerSemanas(data, registro), [data, registro]);
   return { ...resto, data: vista };
+}
+
+export interface Toca {
+  /** Última semana creada; `null` si todavía no hay programa. */
+  semana_id: number | null;
+  /** Hasta que llegue puede faltar. */
+  semana: ProgramWeekDetail | undefined;
+  day_id: number | null;
+}
+
+/** Día que toca (GLOSSARY.md). Lo resuelve el server; la app solo lo corrige con lo que el server
+ *  todavía no sabe: series sin enviar, o una lectura guardada de otro día. */
+export function useDiaQueToca(): Omit<SWRResponse<DiaQueToca>, "data"> & { data: Toca | undefined } {
+  const { data: server, ...resto } = useSWR<DiaQueToca>(swrKeys.programHoy());
+  const { data: semana } = useSemana(server?.week_id ?? null);
+  const { pendientes, confirmadas } = useRegistro();
+  const hoy = hoyLocal();
+  const data = useMemo(() => {
+    if (!server) return undefined;
+    const leido = fechaDeLectura(server);
+    const alDia =
+      server.fecha === hoy &&
+      pendientes.length === 0 &&
+      !confirmadas.some((c) => c.confirmada_en >= leido);
+    const day_id = alDia || !semana ? server.day_id : tocaEnLaSemana(semana, hoy);
+    return { semana_id: server.week_id, semana, day_id };
+  }, [server, semana, pendientes, confirmadas, hoy]);
+  return { ...resto, data };
+}
+
+// La misma regla que diaQueToca() del server, sobre la semana con lo del teléfono superpuesto.
+function tocaEnLaSemana({ days }: ProgramWeekDetail, hoy: string): number | null {
+  const deHoy = days.filter((d) => d.fecha === hoy);
+  const toca =
+    deHoy.find((d) => d.n_series_hechas < d.n_series) ??
+    deHoy[deHoy.length - 1] ??
+    days.find((d) => d.n_series > 0 && d.n_series_hechas === 0);
+  return toca?.id ?? null;
 }
 
 /** La semana en curso es la última que creó el coach, no la de número más alto. */

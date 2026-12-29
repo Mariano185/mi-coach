@@ -2,6 +2,8 @@
 // ejercicios y guarda las series como el real, para que releer devuelva lo guardado.
 import { vi } from "vitest";
 import type {
+  DiaQueToca,
+  ProgramDayCard,
   ProgramDayDetail,
   ProgramExerciseDetail,
   ProgramSet,
@@ -69,6 +71,10 @@ export function crearServidor() {
     /** Lo que cambia del día respecto del de siempre, y cada cambio que llegó. */
     dia: {} as Partial<ProgramDayDetail>,
     cambiosDelDia: [] as Array<Partial<ProgramDayDetail>>,
+    /** Más días de la semana, después del de siempre. */
+    otrosDias: [] as Array<Partial<ProgramDayCard>>,
+    /** Lo que el server cree que toca. */
+    toca: { fecha: "2026-12-29", week_id: 1, day_id: 2 } as DiaQueToca,
     trac: new Map<string, Partial<TracEntry>>(),
     /** Sesiones anteriores, las mismas para los dos ejercicios. */
     sesiones: [] as Array<{ fecha: string; series: Array<Partial<ProgresionEjercicioSerie>> }>,
@@ -118,11 +124,20 @@ export function crearServidor() {
     };
     if (ruta === "/api/program/weeks?avance=1") return [{ ...semana, ...avance(series) }];
     if (ruta === "/api/mesociclos") return [];
+    if (ruta === "/api/program/hoy") return s.toca;
+    if (ruta === "/api/stats") return { basicos: [], tendencia_peso: [], volumen_semanal: [] };
+    if (ruta.startsWith("/api/nutricion/dia")) {
+      return { fecha: ruta.slice(-10), ingesta: null, objetivo: null, pasos: null };
+    }
     if (ruta === "/api/auth/status") return { authenticated: true, password_configured: true };
     const progresion = ruta.match(/^\/api\/coach\/progresion\/(\d+)/);
     if (progresion) return { ejercicio: { id: Number(progresion[1]) }, sesiones: s.sesiones };
     if (ruta === "/api/program/weeks/1") {
-      return { ...semana, days: [{ ...dia(), n_ejercicios: 2, nombre_ejercicios: "Banca", ...avance(series) }] };
+      return { ...semana, days: [
+          { ...dia(), n_ejercicios: 2, nombre_ejercicios: "Banca", ...avance(series) },
+          ...s.otrosDias.map((d) => ({ ...dia(), n_ejercicios: 1, nombre_ejercicios: null, ...d })),
+        ],
+      };
     }
     if (ruta === "/api/program/days/2") {
       return {

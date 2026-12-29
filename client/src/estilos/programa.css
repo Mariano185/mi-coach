@@ -24,6 +24,8 @@
 .fila-dia__texto { flex: 1; min-width: 0; display: grid; gap: 3px; }
 .fila-dia__texto > b { width: fit-content; font-size: 17px; font-weight: 700; font-stretch: 108%; line-height: 1.2; overflow-wrap: anywhere; }
 .fila-dia__texto > .tenue { overflow: hidden; font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
+.fila-dia--toca { padding-block: 22px; }
+.fila-dia--toca .fila-dia__texto > b { font-size: 20px; }
 .fila-dia__datos { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; color: var(--tenue); }
 
 /* La barra entera es lo programado; la parte oscura, lo hecho. */

@@ -229,3 +229,14 @@ html:has(.hoja[open]) { overflow: hidden; }
 .elegir option { color: #14161b; background: #fff; }
 .elegir .icono { pointer-events: none; }
 .elegir:focus-within { outline: 2.5px solid var(--foco); outline-offset: 2px; }
+
+/* ---------- Leyenda y tabla de un gráfico ---------- */
+.leyenda { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 13px; color: var(--tenue); }
+.leyenda span { display: inline-flex; align-items: center; gap: 7px; }
+.leyenda i { width: 10px; height: 10px; border-radius: 3px; }
+.leyenda b { color: var(--texto); }
+
+.tabla-caja { max-height: 260px; overflow: auto; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tabla th { position: sticky; top: 0; padding: 6px 8px 6px 0; background: var(--sup); font-size: 13px; font-weight: 560; text-align: left; color: var(--tenue); }
+.tabla td { padding: 9px 8px 9px 0; border-top: 1px solid var(--linea); }

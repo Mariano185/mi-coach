@@ -8,10 +8,10 @@ import {
   useSearchParams,
 } from "react-router-dom";
 import { Cuerpo } from "../pages/Cuerpo";
-import { Dashboard } from "../pages/Dashboard";
 import { Login } from "../pages/Login";
 import { Nutricion } from "../pages/Nutricion";
 import { Dia } from "../pantallas/Dia";
+import { Hoy } from "../pantallas/hoy/Hoy";
 import { Programa } from "../pantallas/Programa";
 import { Resumen } from "../pantallas/Resumen";
 import { Ejercicio } from "../pantallas/ejercicio/Ejercicio";
@@ -109,11 +109,11 @@ export const crearRouter = () =>
             {
               element: <Forge />,
               children: [
-                { path: rutas.hoy, element: <Dashboard /> },
                 { path: rutas.nutricion, element: <Nutricion /> },
                 { path: rutas.cuerpo, element: <Cuerpo /> },
               ],
             },
+            { path: rutas.hoy, element: <Hoy /> },
             { path: rutas.programa, element: <Programa /> },
             { path: "/programa/semanas/:weekId", element: <Programa /> },
             { path: "/programa/dias/:dayId", element: <Dia /> },

@@ -14,6 +14,7 @@ export function swrFetcher<T>(url: string): Promise<T> {
 
 // Keys de los endpoints del programa (un solo lugar para no tipear strings sueltos).
 export const swrKeys = {
+  programHoy: () => "/api/program/hoy",
   programWeeks: () => "/api/program/weeks?avance=1",
   programWeek: (id: number) => `/api/program/weeks/${id}`,
   programVolumen: (id: number) => `/api/program/weeks/${id}/volumen`,

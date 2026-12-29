@@ -30,6 +30,7 @@ async function precargar(cancelado: () => boolean): Promise<void> {
   const [semanas] = await Promise.all([
     bajar<ProgramWeek[]>(swrKeys.programWeeks()),
     bajar(swrKeys.mesociclos()),
+    bajar(swrKeys.programHoy()),
   ]);
   const ultima = ultimaCreada(semanas);
   if (!ultima) return;

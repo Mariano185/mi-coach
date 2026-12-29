@@ -24,6 +24,21 @@ export function fechaCorta(fecha: string): string {
   return `${parte({ weekday: "short" })} ${d.getDate()} ${parte({ month: "short" })}${anio}`;
 }
 
+/** "Martes 29 de diciembre". */
+export function fechaLarga(fecha: string): string {
+  const texto = new Date(`${fecha}T12:00:00`)
+    .toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" })
+    .replace(",", "");
+  return texto[0].toUpperCase() + texto.slice(1);
+}
+
+/** La fecha que está `n` días después (o antes, si es negativo). */
+export function sumarDias(fecha: string, n: number): string {
+  const d = new Date(`${fecha}T12:00:00`);
+  d.setDate(d.getDate() + n);
+  return fechaLocal(d);
+}
+
 // Días de calendario de `desde` a `hasta`. En UTC, para que un cambio de hora no sume ni reste.
 export const diasEntre = (desde: string, hasta: string): number =>
   Math.round((Date.parse(hasta) - Date.parse(desde)) / 86_400_000);

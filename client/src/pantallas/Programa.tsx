@@ -11,7 +11,7 @@ import { Icono } from "../piezas/Icono";
 import { Notas } from "../piezas/Notas";
 import { SinDatos } from "../piezas/SinDatos";
 import { Tipo } from "../piezas/Tipo";
-import { ultimaCreada, useSemana, useSemanas } from "../registro/lecturas";
+import { ultimaCreada, useDiaQueToca, useSemana, useSemanas } from "../registro/lecturas";
 import { useRegistro } from "../registro/registro";
 import { swrKeys } from "../swr";
 import type {
@@ -172,6 +172,7 @@ function Semanas({
 function Semana({ semana }: { semana: ProgramWeekDetail }) {
   const total = semana.days.reduce((n, d) => n + d.n_series, 0);
   const hechas = semana.days.reduce((n, d) => n + d.n_series_hechas, 0);
+  const { data: toca } = useDiaQueToca();
   const detalle = [semana.nombre, semana.bloque].filter(Boolean).join(", ");
   return (
     <div className="programa">
@@ -184,7 +185,7 @@ function Semana({ semana }: { semana: ProgramWeekDetail }) {
         {semana.days.length > 0 ? (
           <ol className="filas dias">
             {semana.days.map((d) => (
-              <FilaDia key={d.id} dia={d} />
+              <FilaDia key={d.id} dia={d} toca={d.id === toca?.day_id} />
             ))}
           </ol>
         ) : (
@@ -204,11 +205,11 @@ function Semana({ semana }: { semana: ProgramWeekDetail }) {
   );
 }
 
-function FilaDia({ dia }: { dia: ProgramDayCard }) {
+function FilaDia({ dia, toca }: { dia: ProgramDayCard; toca: boolean }) {
   const pct = avance(dia);
   return (
     <li>
-      <Enlace to={rutas.dia(dia.id)} className="fila-dia">
+      <Enlace to={rutas.dia(dia.id)} className={toca ? "fila-dia fila-dia--toca" : "fila-dia"}>
         <Aro
           avance={pct}
           color={pct === 1 ? "var(--accion)" : colorDeBasico(...(dia.nombre_ejercicios?.split(" · ") ?? []))}
@@ -220,7 +221,7 @@ function FilaDia({ dia }: { dia: ProgramDayCard }) {
           {dia.nombre_ejercicios ? <span className="tenue">{dia.nombre_ejercicios}</span> : null}
           <span className="fila-dia__datos">
             <Tipo tipo={dia.tipo} />
-            <span>{dia.fecha ? fechaCorta(dia.fecha) : "Sin fecha"}</span>
+            <span>{dia.fecha ? fechaCorta(dia.fecha) : toca ? "Te toca hoy" : "Sin fecha"}</span>
             <span>
               {dia.n_series_hechas > 0
                 ? `${dia.n_series_hechas} de ${dia.n_series} series`
