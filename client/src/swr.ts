@@ -19,17 +19,13 @@ export const swrKeys = {
   programWeek: (id: number) => `/api/program/weeks/${id}`,
   programVolumen: (id: number) => `/api/program/weeks/${id}/volumen`,
   mesociclos: () => "/api/mesociclos",
-  mesociclo: (id: number) => `/api/mesociclos/${id}`,
   programDay: (id: number) => `/api/program/days/${id}`,
   programResumen: (id: number) => `/api/program/days/${id}/resumen`,
   programExercise: (id: number) => `/api/program/exercises/${id}`,
-  // Un año: "la última vez" de un ejercicio que se dejó de hacer puede estar lejos.
-  // Diez años: el mejor histórico puede ser viejo.
+  // Diez años: la última vez y el mejor histórico pueden ser viejos.
   progresion: (exercise_id: number) => `/api/coach/progresion/${exercise_id}?dias=3650`,
   stats: () => "/api/stats",
-  exercises: () => "/api/exercises",
   trac: (fecha: string) => `/api/trac?fecha=${fecha}`,
-  ingesta: (fecha: string) => `/api/ingesta?fecha=${fecha}`,
   cuerpo: () => "/api/cuerpo",
   nutricionDia: (fecha: string) => `/api/nutricion/dia?fecha=${fecha}`,
   nutricionRango: (desde: string, hasta: string) =>

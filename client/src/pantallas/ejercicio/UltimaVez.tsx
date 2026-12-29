@@ -12,7 +12,7 @@ interface Props {
 }
 
 /** La sesión anterior al día que se mira. Lo cargado en ese día no cuenta: es "esta" vez. */
-export function sesionAnterior(
+function sesionAnterior(
   { sesiones }: Pick<ProgresionEjercicio, "sesiones">,
   day_id: number,
   hasta: string

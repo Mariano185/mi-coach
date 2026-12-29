@@ -123,6 +123,3 @@ h3 { font-size: 15px; font-weight: 680; line-height: 1.3; }
   h1 { font-size: 38px; }
   .solo-telefono { display: none !important; }
 }
-@media (max-width: 899.98px) {
-  .solo-escritorio { display: none !important; }
-}
