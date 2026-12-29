@@ -15,6 +15,7 @@ import { EstadoGuardado } from "../../registro/EstadoGuardado";
 import { useDia, useEjercicio } from "../../registro/lecturas";
 import type { EjercicioVisto, SerieVista } from "../../registro/superponer";
 import type { ProgramDayDetail, ProgramExerciseCard } from "../../types";
+import { AvisoRecord } from "./AvisoRecord";
 import { Carga, pasoDePeso } from "./Carga";
 import {
   objetivoCorto,
@@ -111,12 +112,10 @@ function Series({
   const rpe = useRef<HTMLInputElement>(null);
 
   const diaCompleto = !!dia && dia.exercises.every(completo);
-  const { serie, valores, vuelta, cambiar, invalidar, elegir, borrar, soltarCampo } = useCarga(
-    ej,
-    () => {
-      if (diaCompleto) ir(rutas.dia(ej.day_id), "atras");
-    }
-  );
+  const carga = useCarga(ej, () => {
+    if (diaCompleto) ir(rutas.resumen(ej.day_id));
+  });
+  const { serie, valores, vuelta, cambiar, invalidar, elegir, borrar, soltarCampo } = carga;
 
   const kg = valores.real_peso ?? 0;
   const paso = pasoDePeso(ej);
@@ -240,6 +239,9 @@ function Series({
             <b>{sigue.nombre}</b>
             <Icono n="adelante" t={18} />
           </Enlace>
+        ) : null}
+        {carga.aviso ? (
+          <AvisoRecord record={carga.aviso} ejercicio={ej.nombre} onCerrar={carga.cerrarAviso} />
         ) : null}
       </section>
 

@@ -1,7 +1,12 @@
 // Server simulado en el borde HTTP: reemplaza a fetch y nada más. Tiene un día con dos
 // ejercicios y guarda las series como el real, para que releer devuelva lo guardado.
 import { vi } from "vitest";
-import type { ProgramExerciseDetail, ProgramSet, ProgresionEjercicioSerie } from "../types";
+import type {
+  ProgramExerciseDetail,
+  ProgramSet,
+  ProgresionEjercicioSerie,
+  ResumenDia,
+} from "../types";
 
 /** Qué contesta al guardar una serie. */
 export type Respuesta =
@@ -22,6 +27,7 @@ export const RUTAS = {
   banca: `/programa/dias/2/ejercicios/${BANCA}`,
   remo: `/programa/dias/2/ejercicios/${REMO}`,
   dia: "/programa/dias/2",
+  resumen: "/programa/dias/2/resumen",
   semana: "/programa/semanas/1",
 };
 
@@ -55,6 +61,10 @@ export function crearServidor() {
     series: [serie(1, BANCA, 1), serie(2, BANCA, 2), serie(3, BANCA, 3), serie(4, REMO, 1)],
     /** Para que el coach pida otra cosa: pisa estos datos en los dos ejercicios. */
     pide: {} as Partial<ProgramExerciseDetail>,
+    /** Con un e1RM mayor a este, la serie es Récord. */
+    mejorE1rm: null as number | null,
+    records: [] as ResumenDia["records"],
+    notasAtleta: null as string | null,
     /** Sesiones anteriores, las mismas para los dos ejercicios. */
     sesiones: [] as Array<{ fecha: string; series: Array<Partial<ProgresionEjercicioSerie>> }>,
     congelarLecturas() {
@@ -93,7 +103,7 @@ export function crearServidor() {
   };
   const dia = () => ({
     id: 2, week_id: 1, dia: 1, tipo: null, titulo: "Empuje", warmup: null, notas: null,
-    notas_atleta: null, fecha: null, hora_inicio: null, hora_fin: null, orden: 0,
+    notas_atleta: s.notasAtleta, fecha: null, hora_inicio: null, hora_fin: null, orden: 0,
   });
 
   function leer(ruta: string, series: ProgramSet[]): unknown {
@@ -118,6 +128,10 @@ export function crearServidor() {
         }),
       };
     }
+    if (ruta === "/api/program/days/2/resumen") {
+      const { n_series, n_series_hechas } = avance(series);
+      return { day_id: 2, n_series, n_series_hechas, duracion_min: 62, tonelaje: 5230, records: s.records };
+    }
     const id = Number(ruta.match(/^\/api\/program\/exercises\/(\d+)$/)?.[1]);
     return id === BANCA || id === REMO ? ejercicio(id, series) : null;
   }
@@ -137,7 +151,8 @@ export function crearServidor() {
     const con = fila.hecha && fila.real_rpe != null;
     fila.e1rm = con ? fila.real_peso! + 23.5 : null;
     fila.e1rm_confianza = con ? "alta" : null;
-    return json(fila);
+    const es_record = s.mejorE1rm != null && fila.e1rm != null && fila.e1rm > s.mejorE1rm;
+    return json({ ...fila, es_record, mejor_e1rm_anterior: s.mejorE1rm });
   }
 
   vi.stubGlobal(
@@ -163,6 +178,11 @@ export function crearServidor() {
           : new Response("<html></html>", { status: respuesta.status });
       }
 
+      if (opciones.method === "PATCH" && ruta === "/api/program/days/2") {
+        if (!s.conexion) throw new TypeError("Failed to fetch");
+        s.notasAtleta = (JSON.parse(String(opciones.body)) as { notas_atleta: string | null }).notas_atleta;
+        return json(dia());
+      }
       if (ruta === "/api/health") {
         if (!s.conexion) throw new TypeError("Failed to fetch");
         return json({ ok: true });

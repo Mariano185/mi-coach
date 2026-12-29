@@ -12,7 +12,7 @@
 import { useSyncExternalStore } from "react";
 import { mutate } from "swr";
 import { ErrorHttp, fechaDeLectura, req } from "../api";
-import type { ProgramSet } from "../types";
+import type { ProgramSet, RecordDeSerie } from "../types";
 
 export type Valores = Pick<ProgramSet, "real_peso" | "real_reps" | "real_rpe">;
 export type Cambios = Partial<Valores>;
@@ -36,7 +36,7 @@ export interface Registrada extends Ubicacion {
   recien_hecha: boolean; // recién pasó a hecha con este cambio
 }
 export interface Pendiente extends Registrada {
-  intentos: number;
+  intentos: number; // veces que se intentó enviar la cola con este adentro y falló
   sesion: string;
 }
 export interface Confirmada extends Registrada {
@@ -153,8 +153,8 @@ export function descartarRechazo(id: string): void {
 
 export interface Confirmacion {
   pendiente: Pendiente;
-  fila: ProgramSet;
-  /** Confirmada al primer intento y en la misma apertura de la app, no en diferido. */
+  fila: FilaGuardada;
+  /** Se envió apenas se cargó, no en diferido. */
   directa: boolean;
 }
 const alConfirmarse = new Set<(c: Confirmacion) => void>();
@@ -165,13 +165,16 @@ export function alConfirmar(f: (c: Confirmacion) => void): () => void {
   };
 }
 
-type Resultado = { fila: ProgramSet } | { rechazo: string } | "espera";
+/** La serie como la devuelve el server al guardarla. */
+export type FilaGuardada = ProgramSet & RecordDeSerie;
+
+type Resultado = { fila: FilaGuardada } | { rechazo: string } | "espera";
 
 async function mandar(p: Pendiente): Promise<Resultado> {
   const corte = new AbortController();
   const reloj = setTimeout(() => corte.abort(), ESPERA_MAXIMA_MS);
   try {
-    const fila = await req<ProgramSet>(`/api/program/sets/${p.set_id}`, {
+    const fila = await req<FilaGuardada>(`/api/program/sets/${p.set_id}`, {
       method: "PATCH",
       body: JSON.stringify({ ...p.cambios, cargada_en: p.cargada_en }),
       signal: corte.signal,
@@ -195,14 +198,16 @@ async function vaciarCola(): Promise<boolean> {
   let espera = false;
   for (;;) {
     estado = (persiste && leerTelefono()) || estado;
-    const primera = estado.pendientes[0];
-    if (!primera) break;
-
-    const p = { ...primera, intentos: primera.intentos + 1 };
-    actualizar((e) => ({ ...e, pendientes: e.pendientes.map((x) => (x.id === p.id ? p : x)) }));
+    const p = estado.pendientes[0];
+    if (!p) break;
     const r = await mandar(p);
 
     if (r === "espera") {
+      // Las que esperan atrás tampoco salieron: van a llegar en diferido.
+      actualizar((e) => ({
+        ...e,
+        pendientes: e.pendientes.map((x) => ({ ...x, intentos: x.intentos + 1 })),
+      }));
       reintentar();
       espera = true;
       break;
@@ -225,7 +230,7 @@ async function vaciarCola(): Promise<boolean> {
         pendientes: sin(e.pendientes, p.id),
         confirmadas: [...e.confirmadas, confirmada].slice(-MAX_CONFIRMADAS),
       }));
-      const directa = intentos === 1 && sesion === SESION;
+      const directa = intentos === 0 && sesion === SESION;
       alConfirmarse.forEach((f) => f({ pendiente: p, fila: r.fila, directa }));
     }
     enviadas = true;

@@ -14,6 +14,7 @@ import { Nutricion } from "../pages/Nutricion";
 import { ProgramIndexRedirect, Programs } from "../pages/Programs";
 import { DayView } from "../pages/program/DayView";
 import { WeekView } from "../pages/program/WeekView";
+import { Resumen } from "../pantallas/Resumen";
 import { Ejercicio } from "../pantallas/ejercicio/Ejercicio";
 import { VersionNueva } from "./Avisos";
 import { Marco, type PedidoAlMarco } from "./Marco";
@@ -126,7 +127,12 @@ export const crearRouter = () =>
             {
               path: "/programa/dias/:dayId/ejercicios/:exerciseId",
               element: <Ejercicio />,
-              handle: { sinAbajo: true } satisfies PedidoAlMarco,
+              handle: { sinNavegacion: "telefono" } satisfies PedidoAlMarco,
+            },
+            {
+              path: "/programa/dias/:dayId/resumen",
+              element: <Resumen />,
+              handle: { sinNavegacion: "todo" } satisfies PedidoAlMarco,
             },
             { path: "*", element: <NoEncontrada /> },
           ],

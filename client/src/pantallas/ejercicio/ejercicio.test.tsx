@@ -252,13 +252,109 @@ describe("pasa sola a la que sigue", () => {
     expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Remo");
   });
 
-  it("al completar el día vuelve al día", async () => {
+  it("al completar el día lleva al resumen", async () => {
     for (const s of servidor.series.slice(0, 3)) Object.assign(s, { real_peso: 100, real_reps: 5, real_rpe: 8, hecha: 1 });
     await abrirApp(RUTAS.remo);
     await escribir(REPS, "5");
     await escribir(RPE, "8");
     await avanzar(1_500);
-    expect(window.location.pathname).toBe(RUTAS.dia);
+    expect(window.location.pathname).toBe(RUTAS.resumen);
+  });
+});
+
+describe("el Récord", () => {
+  const cartel = () => screen.queryByRole("alertdialog");
+  const completar = async (rpe = "8") => {
+    await escribir(REPS, "5");
+    await escribir(RPE, rpe);
+  };
+  beforeEach(() => {
+    servidor.mejorE1rm = 120; // 100 kg devuelve 123,5
+  });
+
+  it("aparece después de soltar los campos y antes de pasar a la que sigue", async () => {
+    await abrirApp(RUTAS.banca);
+    await completar();
+    enfocar(RPE);
+    await avanzar(4_000);
+    expect(cartel()).toBeNull();
+    soltar();
+    await avanzar(2_000);
+    expect(cartel()!.textContent).toContain("123,5 kg");
+    expect(cartel()!.textContent).toContain("El anterior era 120 kg");
+    expect(serieElegida()).toBe(1);
+    await avanzar(5_500);
+    expect(cartel()).toBeNull();
+    expect(serieElegida()).toBe(2);
+  });
+
+  it("tocarlo lo cierra y sigue", async () => {
+    await abrirApp(RUTAS.banca);
+    await completar();
+    await avanzar(2_000);
+    tocar("Seguir");
+    expect(cartel()).toBeNull();
+    expect(serieElegida()).toBe(2);
+  });
+
+  it("no se repite al corregir la misma serie, ni en otra apertura de la app", async () => {
+    await abrirApp(RUTAS.banca);
+    await completar();
+    await avanzar(2_000);
+    tocar("Seguir");
+    elegirSerie(1);
+    await escribir(RPE, "9");
+    await avanzar(3_000);
+    expect(cartel()).toBeNull();
+    await abrirApp(RUTAS.banca);
+    elegirSerie(1);
+    await escribir(RPE, "8");
+    await avanzar(3_000);
+    expect(cartel()).toBeNull();
+  });
+
+  it("una serie que se envió en diferido no lo muestra", async () => {
+    servidor.congelarLecturas();
+    servidor.conexion = false;
+    await abrirApp(RUTAS.banca);
+    await completar();
+    await avanzar(1_500);
+    elegirSerie(1);
+    servidor.conexion = true;
+    await avanzar(40_000);
+    expect(servidor.series[0].hecha).toBe(1);
+    enfocar(RPE); // pasar por un campo sin cambiar nada vuelve a contar para avanzar
+    soltar();
+    await avanzar(4_000);
+    expect(cartel()).toBeNull();
+  });
+
+  it("sin conexión no demora el paso a la que sigue", async () => {
+    servidor.conexion = false;
+    servidor.congelarLecturas();
+    await abrirApp(RUTAS.banca);
+    await completar();
+    await avanzar(1_500);
+    expect(serieElegida()).toBe(2);
+  });
+
+  it("si el server tarda, lo espera un momento y después sigue igual", async () => {
+    servidor.respuestas.set(1, "cuelga");
+    await abrirApp(RUTAS.banca);
+    await completar();
+    await avanzar(2_000);
+    expect(serieElegida()).toBe(1);
+    await avanzar(2_500);
+    expect(serieElegida()).toBe(2);
+  });
+
+  it("una serie que no lo supera no avisa nada", async () => {
+    servidor.mejorE1rm = 123.5;
+    await abrirApp(RUTAS.banca);
+    await completar();
+    await avanzar(1_500);
+    expect(cartel()).toBeNull();
+    expect(serieElegida()).toBe(2);
   });
 });
 

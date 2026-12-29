@@ -5,6 +5,7 @@ export const rutas = {
   programa: "/programa",
   semana: (id: number) => `/programa/semanas/${id}`,
   dia: (id: number | string) => `/programa/dias/${id}`,
+  resumen: (id: number | string) => `/programa/dias/${id}/resumen`,
   ejercicio: (diaId: number | string, id: number) => `/programa/dias/${diaId}/ejercicios/${id}`,
   nutricion: "/nutricion",
   cuerpo: "/cuerpo",

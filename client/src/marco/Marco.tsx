@@ -25,8 +25,8 @@ const enlaces = SECCIONES.map(({ a, nombre, icono }) => (
 
 /** Lo que una ruta le pide al marco (`handle` en rutasApp.tsx). */
 export interface PedidoAlMarco {
-  /** Sin navegación en el teléfono: la pantalla necesita todo el alto. */
-  sinAbajo?: boolean;
+  /** La pantalla necesita más lugar. "telefono": sin navegación abajo. "todo": tampoco al costado. */
+  sinNavegacion?: "telefono" | "todo";
 }
 
 // Navegación por secciones: abajo en el teléfono, al costado en escritorio.
@@ -34,17 +34,21 @@ export function Marco() {
   const { abrir } = useHoja();
   useEnvio();
   usePrecarga();
-  const sinAbajo = useMatches().some((m) => (m.handle as PedidoAlMarco | undefined)?.sinAbajo);
+  const sinNavegacion = useMatches()
+    .map((m) => (m.handle as PedidoAlMarco | undefined)?.sinNavegacion)
+    .find(Boolean);
   return (
-    <div className="marco">
-      <nav className="riel" aria-label="Secciones">
-        <p className="marca">Mi Coach</p>
-        {enlaces}
-        <button type="button" onClick={() => abrir("ajustes")}>
-          <Icono n="ajustes" />
-          <span>Ajustes</span>
-        </button>
-      </nav>
+    <div className={sinNavegacion === "todo" ? "marco marco--solo" : "marco"}>
+      {sinNavegacion === "todo" ? null : (
+        <nav className="riel" aria-label="Secciones">
+          <p className="marca">Mi Coach</p>
+          {enlaces}
+          <button type="button" onClick={() => abrir("ajustes")}>
+            <Icono n="ajustes" />
+            <span>Ajustes</span>
+          </button>
+        </nav>
+      )}
       <div className="marco__contenido">
         <div className="franjas">
           <SinConexion />
@@ -55,7 +59,7 @@ export function Marco() {
           <Outlet />
         </main>
       </div>
-      {sinAbajo ? null : (
+      {sinNavegacion ? null : (
         <nav className="abajo" aria-label="Secciones">
           {enlaces}
         </nav>

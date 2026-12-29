@@ -13,7 +13,7 @@ export function EstadoGuardado() {
       </span>
     );
   }
-  const enCamino = status !== "offline" && pendientes[0].intentos <= 1;
+  const enCamino = status !== "offline" && pendientes[0].intentos === 0;
   return enCamino ? (
     <span className="guardado guardado--enviando" role="status">
       <Icono n="nube" t={18} /> Guardando…

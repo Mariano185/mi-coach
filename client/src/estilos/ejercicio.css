@@ -1,7 +1,7 @@
 /* Pantalla de ejercicio: a la izquierda (arriba en el teléfono) la serie que se está cargando,
    sobre la tarima; al lado, el registro. */
 
-.serie__tarima { padding: calc(12px + env(safe-area-inset-top)) 18px 20px; }
+.serie__tarima { position: relative; padding: calc(12px + env(safe-area-inset-top)) 18px 20px; }
 .franjas:has(.franja) + main .serie__tarima { padding-top: 12px; }
 .serie__cabecera { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 14px; color: var(--tenue); }
 .serie__cabecera .redondo { color: var(--texto); }
@@ -67,10 +67,10 @@
 @media (min-width: 900px) {
   .serie { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 420px); min-height: 100dvh; }
   .serie__tarima { display: flex; flex-direction: column; padding: 26px 40px 34px; }
-  .serie__tarima > * { width: 100%; max-width: 640px; margin-inline: auto; }
+  .serie__tarima > :not(.aviso-record) { width: 100%; max-width: 640px; margin-inline: auto; }
   .serie__titulo { margin-bottom: 26px; }
   /* La barra llega a los dos bordes; lo demás queda en una columna. */
-  .serie__tarima > .implemento { max-width: none; }
+  .serie__tarima > .implemento:not(.aviso-record) { max-width: none; }
   .serie__titulo h1 { font-size: 34px; }
   .serie__elegir { margin-top: 24px; }
   .serie__dos { margin-top: 18px; }

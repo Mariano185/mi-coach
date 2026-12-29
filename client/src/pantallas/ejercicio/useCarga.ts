@@ -1,13 +1,29 @@
 // Cómo se carga un ejercicio, serie por serie: qué serie se está mirando, qué se cambió y
-// todavía no se guardó, cuándo se guarda y cuándo se pasa a la que sigue.
+// todavía no se guardó, cuándo se guarda, cuándo se festeja un Récord y cuándo se pasa a la que
+// sigue.
 import { useCallback, useEffect, useRef, useState } from "react";
-import { guardarSerie, type Cambios, type Valores } from "../../registro/registro";
+import {
+  alConfirmar,
+  guardarSerie,
+  useRegistro,
+  type Cambios,
+  type Valores,
+} from "../../registro/registro";
 import type { EjercicioVisto, SerieVista } from "../../registro/superponer";
 import { pideRpe } from "./objetivo";
+import { anotarRecordAvisado, recordYaAvisado } from "./recordsAvisados";
 
 const GUARDAR_MS = 450; // desde el último cambio
 const AVANZAR_MS = 1800; // desde el último cambio, sin ningún campo en foco
+const ESPERAR_RESPUESTA_MS = 600; // si el server todavía no contestó si es Récord…
+const ESPERAS_MAXIMAS = 4; // …y hasta cuándo
 const QUIETO_MS = 450; // recién cambió la serie: un toque en este rato era para la anterior
+
+export interface Record {
+  set_id: number;
+  e1rm: number;
+  anterior: number;
+}
 
 export const estaHecha = (s: SerieVista): boolean => s.hecha === 1;
 
@@ -44,21 +60,30 @@ export function useCarga(ej: EjercicioVisto, alTerminar: () => void) {
   const [elegida, setElegida] = useState(() => (proximaSinHacer(ej.sets) ?? ej.sets[0]).id);
   const [sinGuardar, setSinGuardar] = useState<Cambios>({});
   const [vuelta, setVuelta] = useState(0);
+  const [aviso, setAviso] = useState<Record | null>(null);
 
   const serie = ej.sets.find((s) => s.id === elegida) ?? ej.sets[0];
   const valores = aLaVista(ej, serie, sinGuardar);
 
   const completa = (s: SerieVista) => estaHecha(s) && (s.real_rpe != null || !pideRpe(s, ej));
 
+  // Si el server está por contestar por esta serie: puede ser Récord. Con algo que ya falló en la
+  // cola no hay conexión, y no tiene sentido esperar.
+  const { pendientes } = useRegistro();
+  const enviando =
+    pendientes.some((p) => p.set_id === serie.id) && pendientes.every((p) => p.intentos === 0);
+
   // Lo que necesitan los relojes y las salidas de la pantalla, siempre al día.
-  const vivo = useRef({ ej, serie, valores, completa, alTerminar });
-  vivo.current = { ej, serie, valores, completa, alTerminar };
+  const vivo = useRef({ ej, serie, valores, completa, alTerminar, enviando });
+  vivo.current = { ej, serie, valores, completa, alTerminar, enviando };
   const cambios = useRef<Cambios>({});
   const invalidos = useRef(new Set<keyof Valores>());
   const relojGuardar = useRef<ReturnType<typeof setTimeout>>();
   const relojAvanzar = useRef<ReturnType<typeof setTimeout>>();
   const quietoHasta = useRef(0);
   const yaCompleta = useRef(completa(serie)); // corregir una serie completa no hace avanzar
+  const record = useRef<Record | null>(null); // confirmado y sin avisar
+  const esperas = useRef(0);
 
   const guardar = useCallback(() => {
     clearTimeout(relojGuardar.current);
@@ -90,6 +115,8 @@ export function useCarga(ej: EjercicioVisto, alTerminar: () => void) {
   const mostrar = useCallback((s: SerieVista) => {
     clearTimeout(relojAvanzar.current);
     invalidos.current.clear();
+    record.current = null;
+    setAviso(null);
     yaCompleta.current = vivo.current.completa(s);
     setElegida(s.id);
     setVuelta((v) => v + 1); // campos nuevos: no arrastran lo escrito en la serie anterior
@@ -98,7 +125,18 @@ export function useCarga(ej: EjercicioVisto, alTerminar: () => void) {
   const avanzar = useCallback(() => {
     if (escribiendo()) return; // al soltar el campo se vuelve a contar
     guardar();
-    const { ej, serie, completa, alTerminar } = vivo.current;
+    const { ej, serie, completa, alTerminar, enviando } = vivo.current;
+    if (enviando && ej.rastrea_e1rm && esperas.current++ < ESPERAS_MAXIMAS) {
+      relojAvanzar.current = setTimeout(avanzar, ESPERAR_RESPUESTA_MS);
+      return;
+    }
+    const nuevo = record.current;
+    record.current = null;
+    if (nuevo && nuevo.set_id === serie.id && !recordYaAvisado(serie.id)) {
+      anotarRecordAvisado(serie.id);
+      setAviso(nuevo); // al cerrarse sigue de acá
+      return;
+    }
     if (yaCompleta.current || !completa(serie) || invalidos.current.size > 0) return;
     yaCompleta.current = true;
     const proxima = proximaSinHacer(ej.sets, ej.sets.indexOf(serie));
@@ -109,6 +147,7 @@ export function useCarga(ej: EjercicioVisto, alTerminar: () => void) {
 
   const contarParaAvanzar = useCallback(() => {
     clearTimeout(relojAvanzar.current);
+    esperas.current = 0;
     relojAvanzar.current = setTimeout(avanzar, AVANZAR_MS);
   }, [avanzar]);
 
@@ -144,6 +183,24 @@ export function useCarga(ej: EjercicioVisto, alTerminar: () => void) {
     setVuelta((v) => v + 1);
   };
 
+  useEffect(
+    () =>
+      alConfirmar(({ pendiente, fila, directa }) => {
+        if (pendiente.set_id !== vivo.current.serie.id) return;
+        // Vale la última respuesta: corregir el RPE puede hacer que deje de serlo.
+        record.current =
+          directa && fila.es_record && fila.e1rm != null && fila.mejor_e1rm_anterior != null
+            ? { set_id: fila.id, e1rm: fila.e1rm, anterior: fila.mejor_e1rm_anterior }
+            : null;
+      }),
+    []
+  );
+
+  const cerrarAviso = useCallback(() => {
+    setAviso(null);
+    avanzar();
+  }, [avanzar]);
+
   // Salir de la pantalla o de la app también guarda.
   useEffect(() => {
     const alOcultar = () => {
@@ -169,5 +226,8 @@ export function useCarga(ej: EjercicioVisto, alTerminar: () => void) {
     elegir,
     borrar,
     soltarCampo: contarParaAvanzar,
+    /** El Récord que hay que mostrar ahora, antes de pasar a la serie que sigue. */
+    aviso,
+    cerrarAviso,
   };
 }
