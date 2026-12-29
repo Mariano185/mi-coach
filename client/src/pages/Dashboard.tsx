@@ -1,10 +1,11 @@
 import { useEffect } from "react";
 import useSWR, { preload } from "swr";
-import { useNavigate } from "react-router-dom";
 import type { MesocicloConSemanas, ProgramWeek, ProgramWeekDetail, ProgramDayDetail } from "../types";
 import type { Stats } from "../types";
 import { swrKeys, swrFetcher } from "../swr";
 import { useConnectivity } from "../connectivity";
+import { hoyLocal } from "../fecha";
+import { useHoja } from "../hojas/useHoja";
 
 const MESOCICLO_STORAGE_KEY = "mi-coach:mesociclo-activo";
 
@@ -82,7 +83,7 @@ function hace(fecha: string): string {
 
 export function Dashboard() {
   const { data: stats, error } = useSWR<Stats>(swrKeys.stats());
-  const navigate = useNavigate();
+  const { abrir } = useHoja();
   usePrecalentarCache();
 
   if (error) return <div className="panel"><p style={{ color: "var(--danger)" }}>{(error as Error).message}</p></div>;
@@ -90,12 +91,19 @@ export function Dashboard() {
 
   return (
     <div>
+      <button
+        className="btn ghost solo-telefono"
+        style={{ display: "block", marginLeft: "auto", marginBottom: 14 }}
+        onClick={() => abrir("ajustes")}
+      >
+        Ajustes
+      </button>
       <div className="panel" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}>
         <div>
           <h2 style={{ margin: 0 }}>¿Cómo llegaste hoy?</h2>
           <p className="muted" style={{ margin: "4px 0 0" }}>Cargá fatiga, sueño y motivación del día.</p>
         </div>
-        <button className="btn" onClick={() => navigate("/trac")}>Trac</button>
+        <button className="btn" onClick={() => abrir("trac", hoyLocal())}>Trac</button>
       </div>
 
       <div className="panel">

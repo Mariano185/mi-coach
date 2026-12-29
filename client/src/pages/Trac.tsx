@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
 import useSWR from "swr";
 import { api } from "../api";
 import type { TracEntry, UpsertTracInput } from "../types";
 import { swrKeys } from "../swr";
 import { useToast } from "../components/Toast";
-import { hoyLocal } from "../fecha";
 import {
   FATIGA_OPTIONS,
   MOTIVACION_TRAC_OPTIONS,
@@ -50,16 +48,12 @@ function SelectField({ label, value, options, onChange }: SelectFieldProps) {
   );
 }
 
-export function Trac() {
-  const [params] = useSearchParams();
-  const navigate = useNavigate();
-  const returnTo = params.get("returnTo");
+export function Trac({ fechaInicial, onGuardado }: { fechaInicial: string; onGuardado: () => void }) {
   const { show, node } = useToast();
 
-  // hoyLocal, no toISOString: a la noche (UTC-3) la fecha UTC ya es mañana.
-  const [fecha, setFecha] = useState(() => params.get("fecha") ?? hoyLocal());
+  const [fecha, setFecha] = useState(fechaInicial);
 
-  const { data } = useSWR<TracEntry | null>(swrKeys.trac(fecha));
+  const { data, mutate } = useSWR<TracEntry | null>(swrKeys.trac(fecha));
 
   const [fatigaPierna, setFatigaPierna] = useState<FieldValue>("");
   const [fatigaEmpuje, setFatigaEmpuje] = useState<FieldValue>("");
@@ -95,9 +89,9 @@ export function Trac() {
       tecnica: toApiValue(tecnica),
     };
     try {
-      await api.upsertTrac(input);
-      show("Trac guardado ✓");
-      navigate(returnTo || "/dashboard");
+      const guardado = await api.upsertTrac(input);
+      await mutate(guardado, { revalidate: false });
+      onGuardado();
     } catch (e) {
       show((e as Error).message, "err");
     } finally {
@@ -108,8 +102,6 @@ export function Trac() {
   return (
     <div>
       <div className="panel">
-        <h2>Añadir Trac</h2>
-
         <div className="field">
           <label>Fecha</label>
           <input type="date" value={fecha} onChange={(e) => setFecha(e.target.value)} />

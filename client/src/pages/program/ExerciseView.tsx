@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { api } from "../../api";
 import type { ProgramExerciseDetail, ProgramSet } from "../../types";
 import { IconBack, IconCloudCheck, IconCloudOff, IconCloudSync } from "../../components/icons";
 import { CoachNotes } from "../../components/CoachNotes";
 import { Expandable } from "../../components/Expandable";
 import { E1rmValor } from "../../components/E1rmValor";
+import { rutas } from "../../marco/rutas";
+import { useIr } from "../../marco/transicion";
 
 type Tab = "objetivo" | "real";
 type SyncState = "synced" | "saving" | "error";
@@ -90,7 +92,7 @@ export function ExerciseView() {
   const exerciseId = Number(exerciseIdParam);
   const { dayId: dayIdParam } = useParams();
   const dayId = Number(dayIdParam);
-  const navigate = useNavigate();
+  const ir = useIr();
   const [data, setData] = useState<ProgramExerciseDetail | null>(null);
   const [tab, setTab] = useState<Tab>("real");
   const [err, setErr] = useState("");
@@ -212,7 +214,7 @@ export function ExerciseView() {
       <div className="prog-nav">
         <button
           className="prog-back"
-          onClick={() => navigate(`/programs/days/${dayId}`)}
+          onClick={() => ir(rutas.dia(Number(dayId)), "atras")}
           aria-label="Volver al día"
         >
           <IconBack width={18} height={18} />

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import useSWR from "swr";
 import { api } from "../../api";
 import type { ProgramDayDetail, ProgramExerciseCard, Seccion } from "../../types";
@@ -8,6 +8,9 @@ import { IconBack, IconLayers } from "../../components/icons";
 import { CoachNotes } from "../../components/CoachNotes";
 import { Expandable } from "../../components/Expandable";
 import { hoyLocal } from "../../fecha";
+import { useHoja } from "../../hojas/useHoja";
+import { rutas } from "../../marco/rutas";
+import { useIr } from "../../marco/transicion";
 
 const SECCION_LABEL: Record<Seccion, string> = {
   main: "Básicos",
@@ -23,7 +26,8 @@ function hhmm(hora: string | null | undefined): string | null {
 export function DayView() {
   const { dayId: dayIdParam } = useParams();
   const dayId = Number(dayIdParam);
-  const navigate = useNavigate();
+  const ir = useIr();
+  const { abrir } = useHoja();
 
   const valid = Number.isInteger(dayId);
   const dayKey = valid ? swrKeys.programDay(dayId) : null;
@@ -90,7 +94,7 @@ export function DayView() {
       <div className="prog-nav">
         <button
           className="prog-back"
-          onClick={() => navigate(`/programs/weeks/${data.week_id}`)}
+          onClick={() => ir(rutas.semana(data.week_id), "atras")}
           aria-label="Volver a la semana"
         >
           <IconBack width={18} height={18} />
@@ -156,8 +160,7 @@ export function DayView() {
           className="btn secondary"
           style={{ marginTop: 14 }}
           onClick={() => {
-            const fechaTrac = data.fecha ?? hoyLocal();
-            navigate(`/trac?fecha=${fechaTrac}&returnTo=/programs/days/${dayId}`);
+            abrir("trac", data.fecha ?? hoyLocal());
           }}
         >
           Trac
@@ -193,7 +196,7 @@ export function DayView() {
                 <button
                   key={ex.id}
                   className={`tile ${complete ? "complete" : ""}`}
-                  onClick={() => navigate(`/programs/days/${dayId}/exercises/${ex.id}`)}
+                  onClick={() => ir(rutas.ejercicio(dayId, ex.id))}
                 >
                   <span className="edge">
                     <span className="fill" style={{ height: `${pct * 100}%` }} />

@@ -1,11 +1,21 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { App } from "./App";
-import "./fonts.css";
-import "./styles.css";
+import { crearRouter } from "./marco/rutasApp";
+import { escucharHistorial } from "./marco/transicion";
+import { iniciarTema } from "./tema";
+import "./estilos/fuentes.css";
+import "./estilos/base.css";
+import "./estilos/marco.css";
+import "./estilos/piezas.css";
+import "./estilos/forge-fuentes.css";
+import "./estilos/forge.css";
+
+iniciarTema();
+escucharHistorial(); // antes del router: tiene que marcar la dirección primero
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    <App router={crearRouter()} />
   </React.StrictMode>
 );

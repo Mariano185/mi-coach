@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import { setAuthedFlag } from "../authState";
+import { traducirRuta } from "../marco/rutas";
 
 export function Login() {
   const [password, setPassword] = useState("");
@@ -10,7 +11,7 @@ export function Login() {
   const [configured, setConfigured] = useState<boolean | null>(null);
   const navigate = useNavigate();
   const [search] = useSearchParams();
-  const next = search.get("next") || "/dashboard";
+  const next = traducirRuta(search.get("next"));
 
   useEffect(() => {
     api
@@ -40,6 +41,7 @@ export function Login() {
   }
 
   return (
+    <div className="forge">
     <div className="login-shell">
       <form className="panel login-card" onSubmit={onSubmit}>
         <h2 className="login-title">Mi Coach</h2>
@@ -74,6 +76,7 @@ export function Login() {
           {busy ? "Entrando…" : "Entrar"}
         </button>
       </form>
+    </div>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import useSWR from "swr";
 import { Navigate, Outlet, useOutletContext } from "react-router-dom";
 import type { MesocicloConSemanas, ProgramWeek } from "../types";
 import { swrKeys } from "../swr";
+import { rutas } from "../marco/rutas";
 
 const MESOCICLO_STORAGE_KEY = "mi-coach:mesociclo-activo";
 
@@ -20,7 +21,7 @@ export type ProgramsContext = {
   setMesocicloActivo: (id: number | null) => void;
 };
 
-// Padre del subtree /programs/*.
+// Padre del subtree /programa.
 // Carga mesociclos + todas las semanas (cacheados por SWR) y los pasa por outlet
 // context, para que WeekView no re-fetchee al cambiar de semana.
 export function Programs() {
@@ -98,5 +99,5 @@ export function ProgramIndexRedirect() {
 
   const first = (weeksDelMesociclo[0] ?? weeks[0])?.id;
   if (first == null) return null;
-  return <Navigate to={`/programs/weeks/${first}`} replace />;
+  return <Navigate to={rutas.semana(first)} replace />;
 }

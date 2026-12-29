@@ -1,0 +1,110 @@
+/* Piezas compartidas entre pantallas. */
+
+/* ---------- Botones ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 12px;
+  background: var(--accion);
+  color: var(--sobre-accion);
+  font-weight: 680;
+  font-stretch: 104%;
+  line-height: 1.2;
+  text-align: center;
+  transition: transform 0.18s var(--sale), box-shadow 0.2s, background 0.15s, opacity 0.15s;
+}
+.boton:hover { box-shadow: 0 8px 20px -10px var(--accion); }
+.boton:active { transform: scale(0.97); }
+.boton:disabled { opacity: 0.45; cursor: not-allowed; box-shadow: none; }
+.boton--secundario { background: var(--sup2); color: var(--texto); box-shadow: inset 0 0 0 1px var(--linea); }
+.boton--secundario:hover { background: var(--sup3); box-shadow: inset 0 0 0 1px var(--linea); }
+.boton--ancho { width: 100%; }
+
+.redondo {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--sup2);
+  box-shadow: inset 0 0 0 1px var(--linea);
+  transition: transform 0.18s var(--sale), background 0.15s;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.redondo:hover { background: var(--sup3); }
+.redondo:active { transform: scale(0.88); }
+.redondo:focus-visible { border-radius: 50%; }
+
+/* ---------- Opciones excluyentes ---------- */
+.segmento { display: inline-flex; gap: 2px; padding: 3px; border-radius: 11px; background: var(--sup3); }
+.segmento button {
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 560;
+  color: var(--tenue);
+  transition: background 0.2s, color 0.2s;
+}
+.segmento [aria-pressed="true"] { background: var(--sup); color: var(--texto); box-shadow: 0 1px 3px rgb(0 0 0 / 0.2); }
+.segmento--ancho { display: flex; }
+.segmento--ancho button { flex: 1; text-align: center; }
+
+/* ---------- Hoja: sube desde abajo en el teléfono, entra de costado en escritorio ---------- */
+.hoja {
+  position: fixed;
+  inset: auto 0 0;
+  flex-direction: column;
+  width: 100%;
+  max-width: none;
+  max-height: 93dvh;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--sup);
+  color: var(--texto);
+  box-shadow: var(--sombra);
+  animation: hoja-sube 0.42s var(--sale);
+  transition: translate 0.22s ease-in;
+}
+.hoja[open] { display: flex; }
+.hoja:focus { outline: 0; }
+.hoja::backdrop { background: rgb(8 9 12 / 0.55); animation: aparece 0.2s; transition: opacity 0.2s; }
+.hoja--sale { translate: 0 100% !important; }
+.hoja--sale::backdrop { opacity: 0; }
+.hoja__cabecera {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 20px 14px 10px 20px;
+  touch-action: none;
+}
+.hoja__cabecera::before { content: ""; position: absolute; left: 50%; top: 8px; width: 40px; height: 4px; margin-left: -20px; border-radius: 9px; background: var(--sup3); }
+.hoja__cuerpo { display: grid; gap: 16px; align-content: start; padding: 6px 20px calc(22px + env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; }
+.hoja__cuerpo:has(+ .hoja__pie) { padding-bottom: 22px; }
+.hoja__pie { display: grid; gap: 8px; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linea); }
+html:has(.hoja[open]) { overflow: hidden; }
+@keyframes hoja-sube { from { transform: translateY(100%); } }
+@keyframes hoja-entra { from { transform: translateX(100%); } }
+@keyframes aparece { from { opacity: 0; } }
+
+@media (min-width: 900px) {
+  .hoja { inset: 0 0 0 auto; width: 480px; height: 100dvh; max-height: none; border-radius: 0; animation-name: hoja-entra; }
+  .hoja--sale { translate: 100% 0 !important; }
+  .hoja__cabecera { padding: 24px 20px 14px 28px; touch-action: auto; }
+  .hoja__cabecera::before { display: none; }
+  .hoja__cuerpo { flex: 1; padding: 6px 28px 28px; }
+  .hoja__pie { padding: 16px 28px 22px; }
+}
+
+/* ---------- Ajustes ---------- */
+.ajuste { display: grid; gap: 8px; }

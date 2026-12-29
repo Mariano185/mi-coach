@@ -1,12 +1,14 @@
 import { useEffect } from "react";
 import useSWR from "swr";
-import { useNavigate, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import type { ProgramWeekDetail } from "../../types";
 import { swrKeys } from "../../swr";
 import { useProgramsContext } from "../Programs";
 import { CoachNotes } from "../../components/CoachNotes";
 import { Expandable } from "../../components/Expandable";
 import { IconList, IconCalendar } from "../../components/icons";
+import { rutas } from "../../marco/rutas";
+import { useIr } from "../../marco/transicion";
 
 function fmtFecha(iso: string | null): string | null {
   if (!iso) return null;
@@ -18,7 +20,7 @@ export function WeekView() {
   const { weekId: weekIdParam } = useParams();
   const weekId = Number(weekIdParam);
   const { weeks, mesociclos, mesocicloActivo, setMesocicloActivo } = useProgramsContext();
-  const navigate = useNavigate();
+  const ir = useIr();
 
   const valid = Number.isInteger(weekId);
   const { data: detail, error } = useSWR<ProgramWeekDetail>(
@@ -47,7 +49,7 @@ export function WeekView() {
     const semanasDestino =
       id == null ? weeks.filter((w) => w.mesociclo_id == null) : weeks.filter((w) => w.mesociclo_id === id);
     const first = semanasDestino[0]?.id;
-    if (first != null) navigate(`/programs/weeks/${first}`);
+    if (first != null) ir(rutas.semana(first), "plano");
   }
 
   if (!valid) return <p style={{ color: "var(--danger)" }}>semana inválida</p>;
@@ -78,7 +80,7 @@ export function WeekView() {
           <select
             id="week-sel"
             value={Number.isInteger(weekId) ? weekId : ""}
-            onChange={(e) => navigate(`/programs/weeks/${e.target.value}`)}
+            onChange={(e) => ir(rutas.semana(Number(e.target.value)), "plano")}
           >
             {weeksDelMesociclo.map((w) => (
               <option key={w.id} value={w.id}>
@@ -107,7 +109,7 @@ export function WeekView() {
                 <button
                   key={d.id}
                   className={`tile ${complete ? "complete" : ""}`}
-                  onClick={() => navigate(`/programs/days/${d.id}`)}
+                  onClick={() => ir(rutas.dia(d.id))}
                 >
                   <span className="edge">
                     <span className="fill" style={{ height: `${pct * 100}%` }} />
