@@ -1,0 +1,128 @@
+/* Interfaz en grafito y tiza. El color identifica cosas (discos, básicos, estados) y nunca
+   es la única señal. Una sola familia variable: ancha y negra para cargas y títulos, normal
+   para leer.
+
+   Convenciones:
+   - Los colores salen siempre de estas variables; cada tema las redefine.
+   - .tarima es el escenario de la barra: oscuro en los dos temas, redefine las mismas variables.
+   - El corte entre teléfono y escritorio es 900 px. */
+
+:root {
+  --piso: #e6e8ec;
+  --sup: #ffffff;
+  --sup2: #f0f2f5;
+  --sup3: #d9dce3;
+  --linea: #d2d6dd;
+  --texto: #14161b;
+  --tenue: #4f5663;
+  --apagado: #5c6370;
+  --accion: #14161b;
+  --sobre-accion: #ffffff;
+  --alerta: #8f5300;
+  --alerta-marca: #c47a0a;
+  --mal: #b3261e;
+  --foco: #2563d6;
+  --sentadilla: #d42a30;
+  --banca: #2563d6;
+  --muerto: #b98500;
+  --sombra: 0 24px 60px -20px rgb(20 24 34 / 0.35);
+  color-scheme: light;
+
+  --tarima: #111318;
+  --luz: #f6f4ee;
+  --tinta: #14161b;
+  --disco-20: #2f6fe0;
+  --disco-15: #eeb111;
+  --disco-10: #2c9c58;
+  --disco-5: #e9e6de;
+  --disco-2-5: #40444e;
+
+  --fuente: "Mona Sans", "Helvetica Neue", "Segoe UI", system-ui, sans-serif;
+  --sale: cubic-bezier(0.16, 1, 0.3, 1);
+  --rebote: cubic-bezier(0.2, 1.35, 0.4, 1);
+
+  --alto-abajo: calc(66px + env(safe-area-inset-bottom));
+}
+
+:root[data-tema="oscuro"] {
+  --piso: #17191f;
+  --sup: #1f2229;
+  --sup2: #272b34;
+  --sup3: #363b47;
+  --linea: #323742;
+  --texto: #f3f1ec;
+  --tenue: #b0b6c1;
+  --apagado: #969dab;
+  --accion: #f3f1ec;
+  --sobre-accion: #14161b;
+  --alerta: #f2ac42;
+  --alerta-marca: #f2ac42;
+  --mal: #ff8f86;
+  --foco: #86b0ff;
+  --sentadilla: #e5383b;
+  --banca: #3b7bea;
+  --muerto: #c98f00;
+  --sombra: 0 24px 60px -16px rgb(0 0 0 / 0.7);
+  color-scheme: dark;
+}
+
+.tarima {
+  --sup: #1d2027;
+  --sup2: #252932;
+  --sup3: #373c48;
+  --linea: #30343f;
+  --texto: #f6f4ee;
+  --tenue: #b3b9c4;
+  --apagado: #9aa1ae;
+  --accion: #f6f4ee;
+  --sobre-accion: #14161b;
+  --alerta: #f2ac42;
+  --mal: #ff8f86;
+  --foco: #86b0ff;
+  --sentadilla: #e5383b;
+  --banca: #3b7bea;
+  --muerto: #c98f00;
+  color-scheme: dark;
+  color: var(--texto);
+  background:
+    radial-gradient(90% 70% at 62% -12%, rgb(255 255 255 / 0.11), transparent 70%),
+    linear-gradient(180deg, transparent 62%, rgb(255 255 255 / 0.035) 62.2%, transparent 100%),
+    var(--tarima);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; background: var(--piso); }
+body {
+  margin: 0;
+  background: var(--piso);
+  color: var(--texto);
+  font: 430 15px/1.5 var(--fuente);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, p, dl, dd, ol, ul, fieldset { margin: 0; padding: 0; border: 0; }
+ol, ul { list-style: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { background: none; border: 0; padding: 0; cursor: pointer; text-align: inherit; touch-action: manipulation; }
+a { color: inherit; text-decoration: none; }
+b, strong { font-weight: 680; }
+small { font-size: inherit; }
+h1, h2 { font-stretch: 116%; font-weight: 760; letter-spacing: -0.022em; line-height: 1.08; text-wrap: balance; }
+h1 { font-size: 32px; }
+h2 { font-size: 20px; }
+h3 { font-size: 15px; font-weight: 680; line-height: 1.3; }
+:focus-visible { outline: 2.5px solid var(--foco); outline-offset: 2px; border-radius: 8px; }
+::placeholder { color: var(--apagado); opacity: 1; }
+
+.solo-lector { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.icono { flex: none; display: block; }
+.tenue { color: var(--tenue); }
+.mal { color: var(--mal); }
+
+@media (min-width: 900px) {
+  h1 { font-size: 38px; }
+  .solo-telefono { display: none !important; }
+}
+@media (max-width: 899.98px) {
+  .solo-escritorio { display: none !important; }
+}
