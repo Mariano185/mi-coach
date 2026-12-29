@@ -448,6 +448,18 @@ describe("GET /api/program/weeks/:id", () => {
     expect(res.body.days[0].n_series_hechas).toBe(2);
   });
 
+  it("la semana, el día y el ejercicio dicen qué series están hechas y de qué semana son", async () => {
+    const { weekId, dayId, exId, setIds } = seedWeekWithDay(db);
+    db.prepare("UPDATE program_sets SET hecha = 1 WHERE id IN (?, ?)").run(setIds[0], setIds[2]);
+
+    const semana = await request(app).get(`/api/program/weeks/${weekId}`).set(AUTH);
+    expect(semana.body.days[0].series_hechas_ids.sort()).toEqual([setIds[0], setIds[2]].sort());
+    const dia = await request(app).get(`/api/program/days/${dayId}`).set(AUTH);
+    expect(dia.body.exercises[0].series_hechas_ids.sort()).toEqual([setIds[0], setIds[2]].sort());
+    const ejercicio = await request(app).get(`/api/program/exercises/${exId}`).set(AUTH);
+    expect(ejercicio.body.week_id).toBe(weekId);
+  });
+
   it("devuelve 404 para semana inexistente", async () => {
     const res = await request(app).get("/api/program/weeks/99999").set(AUTH);
     expect(res.status).toBe(404);

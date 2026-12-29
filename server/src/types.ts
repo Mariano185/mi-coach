@@ -302,6 +302,7 @@ export interface ProgramDayCard extends ProgramDay {
   n_ejercicios: number;
   n_series: number;
   n_series_hechas: number;
+  series_hechas_ids: number[]; // cuáles son las hechas (ver registro de series en el client)
 }
 
 export interface ProgramWeekDetail extends ProgramWeek {
@@ -313,6 +314,7 @@ export interface ProgramExerciseCard extends ProgramExercise {
   rastrea_e1rm: 0 | 1;
   n_series: number;
   n_series_hechas: number;
+  series_hechas_ids: number[]; // cuáles son las hechas (ver registro de series en el client)
 }
 
 export interface ProgramDayDetail extends ProgramDay {
@@ -325,6 +327,7 @@ export interface ProgramExerciseDetail extends ProgramExercise {
   nombre: string;
   rastrea_e1rm: 0 | 1;
   dia: number;
+  week_id: number;
   tipo: string | null;
   // e1rm: de v_program_sets_e1rm (RPE + tabla RTS). null sin RPE, con RPE < 5 o si
   // proyecta > 10 reps al fallo.

@@ -31,11 +31,25 @@ const EXERCISES_DEL_DIA_SQL = `
     ${EX_NAME_SQL} AS nombre,
     COALESCE(e.rastrea_e1rm, 0) AS rastrea_e1rm,
     (SELECT COUNT(*) FROM program_sets ps WHERE ps.program_exercise_id = pe.id) AS n_series,
-    (SELECT COUNT(*) FROM program_sets ps WHERE ps.program_exercise_id = pe.id AND ps.hecha = 1) AS n_series_hechas
+    (SELECT COUNT(*) FROM program_sets ps WHERE ps.program_exercise_id = pe.id AND ps.hecha = 1) AS n_series_hechas,
+    (SELECT json_group_array(ps.id) FROM program_sets ps
+       WHERE ps.program_exercise_id = pe.id AND ps.hecha = 1) AS series_hechas_ids
   FROM program_exercises pe
   LEFT JOIN exercises e ON e.id = pe.exercise_id
   WHERE pe.day_id = ?
   ORDER BY pe.orden, pe.id`;
+
+// `series_hechas_ids` dice cuáles son las hechas y no solo cuántas: la app lo necesita para
+// sumar al avance las series que todavía están solo en el teléfono sin contarlas dos veces.
+type ConSeriesHechas<T> = T & { series_hechas_ids: number[] };
+const conSeriesHechas = <T>(filas: unknown[]): Array<ConSeriesHechas<T>> =>
+  (filas as Array<T & { series_hechas_ids: string }>).map((f) => ({
+    ...f,
+    series_hechas_ids: JSON.parse(f.series_hechas_ids) as number[],
+  }));
+
+const ejerciciosDelDia = (dayId: number): ProgramDayDetail["exercises"] =>
+  conSeriesHechas(db.prepare(EXERCISES_DEL_DIA_SQL).all(dayId));
 
 // ---------- SEMANAS ----------
 
@@ -81,6 +95,9 @@ programRouter.get("/weeks/:id", (req, res) => {
          (SELECT COUNT(*) FROM program_sets ps
             JOIN program_exercises pe ON pe.id = ps.program_exercise_id
             WHERE pe.day_id = pd.id AND ps.hecha = 1) AS n_series_hechas,
+         (SELECT json_group_array(ps.id) FROM program_sets ps
+            JOIN program_exercises pe ON pe.id = ps.program_exercise_id
+            WHERE pe.day_id = pd.id AND ps.hecha = 1) AS series_hechas_ids,
          (SELECT GROUP_CONCAT(nom, ' · ') FROM (
             SELECT ${EX_NAME_SQL} AS nom
             FROM program_exercises pe
@@ -96,7 +113,7 @@ programRouter.get("/weeks/:id", (req, res) => {
 
   const detail: ProgramWeekDetail = {
     ...week,
-    days: days as ProgramWeekDetail["days"],
+    days: conSeriesHechas(days),
   };
   res.json(detail);
 });
@@ -184,13 +201,13 @@ programRouter.get("/days/:id", (req, res) => {
     .get(id) as (ProgramDay & { semana: number; nombre_semana: string | null }) | undefined;
   if (!day) return res.status(404).json({ error: "día no encontrado" });
 
-  const exercises = db.prepare(EXERCISES_DEL_DIA_SQL).all(id);
+  const exercises = ejerciciosDelDia(id);
 
   const detail: ProgramDayDetail = {
     ...(day as ProgramDay),
     semana: day.semana,
     nombre_semana: day.nombre_semana,
-    exercises: exercises as ProgramDayDetail["exercises"],
+    exercises,
   };
   res.json(detail);
 });
@@ -250,14 +267,14 @@ programRouter.get("/exercises/:id", (req, res) => {
   const ex = db
     .prepare(
       `SELECT pe.*, ${EX_NAME_SQL} AS nombre, COALESCE(e.rastrea_e1rm,0) AS rastrea_e1rm,
-              pd.dia, pd.tipo
+              pd.dia, pd.tipo, pd.week_id
        FROM program_exercises pe
        LEFT JOIN exercises e ON e.id = pe.exercise_id
        JOIN program_days pd ON pd.id = pe.day_id
        WHERE pe.id = ?`
     )
     .get(id) as
-    | (ProgramExercise & { nombre: string; rastrea_e1rm: 0 | 1; dia: number; tipo: string | null })
+    | (ProgramExercise & { nombre: string; rastrea_e1rm: 0 | 1; dia: number; tipo: string | null; week_id: number })
     | undefined;
   if (!ex) return res.status(404).json({ error: "ejercicio no encontrado" });
 
@@ -272,6 +289,7 @@ programRouter.get("/exercises/:id", (req, res) => {
     nombre: ex.nombre,
     rastrea_e1rm: ex.rastrea_e1rm,
     dia: ex.dia,
+    week_id: ex.week_id,
     tipo: ex.tipo,
     sets: sets as ProgramExerciseDetail["sets"],
   };
@@ -461,7 +479,7 @@ programRouter.post("/days/:id/exercises/reorder", (req, res) => {
     body.ids.forEach((exId, i) => upd.run(i, exId, dayId));
   })();
 
-  const exercises = db.prepare(EXERCISES_DEL_DIA_SQL).all(dayId);
+  const exercises = ejerciciosDelDia(dayId);
   res.json({ ok: true, exercises });
 });
 

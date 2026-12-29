@@ -263,6 +263,7 @@ export interface ProgramDayCard {
   n_ejercicios: number;
   n_series: number;
   n_series_hechas: number;
+  series_hechas_ids: number[]; // cuáles son las hechas (ver registro de series en el client)
 }
 
 export interface ProgramWeekDetail extends ProgramWeek {
@@ -284,6 +285,7 @@ export interface ProgramExerciseCard {
   rastrea_e1rm: 0 | 1;
   n_series: number;
   n_series_hechas: number;
+  series_hechas_ids: number[]; // cuáles son las hechas (ver registro de series en el client)
 }
 
 export interface ProgramDayDetail {
@@ -346,6 +348,7 @@ export interface ProgramExerciseDetail {
   nombre: string;
   rastrea_e1rm: 0 | 1;
   dia: number;
+  week_id: number;
   tipo: string | null;
   sets: ProgramSet[];
 }
