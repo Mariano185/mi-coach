@@ -13,10 +13,12 @@ import type {
   ProgramExerciseDetail,
   ProgramSet,
   ProgramWeek,
+  ProgramWeekConAvance,
   ProgramWeekDetail,
   ReorderExercisesInput,
   UpdateProgramSetInput,
   UpdateProgramSetTargetInput,
+  VolumenMusculo,
 } from "../types.js";
 
 export const programRouter = Router();
@@ -57,8 +59,9 @@ const ejerciciosDelDia = (dayId: number): ProgramDayDetail["exercises"] =>
 // GET /api/program/weeks — lista de semanas (más reciente primero).
 // ?mesociclo_id=N filtra por mesociclo; ?mesociclo_id=null filtra las huérfanas.
 // Sin el query param, devuelve todas (retrocompatible con el coach).
+// ?avance=1 suma a cada una sus series programadas y hechas (lo usa la app).
 programRouter.get("/weeks", (req, res) => {
-  const { mesociclo_id } = req.query;
+  const { mesociclo_id, avance } = req.query;
   let rows: ProgramWeek[];
   if (mesociclo_id === "null") {
     rows = db
@@ -73,7 +76,46 @@ programRouter.get("/weeks", (req, res) => {
   } else {
     rows = db.prepare("SELECT * FROM program_weeks ORDER BY semana DESC").all() as ProgramWeek[];
   }
-  res.json(rows);
+  res.json(avance === "1" ? conAvance(rows) : rows);
+});
+
+function conAvance(semanas: ProgramWeek[]): ProgramWeekConAvance[] {
+  const filas = db
+    .prepare(
+      `SELECT pd.week_id, COUNT(*) AS n_series, SUM(ps.hecha) AS n_series_hechas,
+              json_group_array(ps.id) FILTER (WHERE ps.hecha = 1) AS series_hechas_ids
+       FROM program_sets ps
+       JOIN program_exercises pe ON pe.id = ps.program_exercise_id
+       JOIN program_days pd ON pd.id = pe.day_id
+       GROUP BY pd.week_id`
+    )
+    .all();
+  const porSemana = new Map(
+    conSeriesHechas<{ week_id: number; n_series: number; n_series_hechas: number }>(filas).map(
+      ({ week_id, ...avance }) => [week_id, avance]
+    )
+  );
+  return semanas.map((s) => ({
+    ...s,
+    ...(porSemana.get(s.id) ?? { n_series: 0, n_series_hechas: 0, series_hechas_ids: [] }),
+  }));
+}
+
+// GET /api/program/weeks/:id/volumen — series por músculo de esa semana, programadas y
+// completadas. Sale de la vista, que ya reparte cada serie entre los músculos que trabajan.
+programRouter.get("/weeks/:id/volumen", (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: "id inválido" });
+  if (!db.prepare("SELECT 1 FROM program_weeks WHERE id = ?").get(id)) {
+    return res.status(404).json({ error: "semana no encontrada" });
+  }
+  const filas = db
+    .prepare(
+      `SELECT * FROM v_volumen_por_musculo WHERE week_id = ?
+       ORDER BY series_programadas DESC, musculo`
+    )
+    .all(id) as VolumenMusculo[];
+  res.json(filas);
 });
 
 // GET /api/program/weeks/:id — semana + sus días (con conteos para las cards).

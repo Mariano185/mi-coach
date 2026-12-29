@@ -250,6 +250,13 @@ export interface ProgramWeek extends ObjetivoNutricionalSemana {
   mesociclo_id: number | null;
 }
 
+/** GET /program/weeks?avance=1 */
+export interface ProgramWeekConAvance extends ProgramWeek {
+  n_series: number;
+  n_series_hechas: number;
+  series_hechas_ids: number[];
+}
+
 export interface ProgramDayCard {
   id: number;
   week_id: number;
