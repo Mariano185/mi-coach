@@ -11,12 +11,20 @@ Un coach IA externo prescribe; el atleta registra lo que realmente hizo.
 Unidad de prescripción del entrenamiento; dura lo que dure el ciclo de días que contiene (típicamente 8–9 días), no 7. Sus días toman fecha recién cuando se entrenan. Cada fecha del calendario pertenece a una sola Semana de programa: la semana N va desde el día siguiente a la última sesión de la N−1 hasta su propia última sesión (o hasta hoy, si está en curso). La nutrición, los pasos, el Trac y los registros corporales se guardan por fecha, no dentro de la semana; se asocian a ella solo al leerlos.
 _Avoid_: semana (a secas), semana ISO, semana calendario
 
+**Día que toca**:
+El día del programa que corresponde entrenar ahora: el que ya se empezó hoy o, si no hay ninguno, el primero sin ninguna serie hecha de la última **Semana de programa** que armó el coach. Un día que quedó a medias en otra fecha no vuelve a tocar solo. Si ya no quedan días sin empezar, no toca ninguno hasta que el coach arme la semana siguiente.
+_Avoid_: día actual, próximo día, entrenamiento de hoy
+
 **e1RM**:
 El 1RM estimado de una serie a partir de su peso, sus reps y su RPE: se proyecta la serie al fallo (reps hechas + reps en reserva) y se convierte con la tabla RTS. No existe para series que proyectadas superan 10 reps, con RPE menor a 5, ni sin RPE.
 _Avoid_: 1RM (a secas), RM estimado, Epley
 
 **Confianza del e1RM**:
 Alta si la serie fue a RPE 7 o más; baja si fue a RPE 5–6,5. Solo los de confianza alta cuentan para el mejor e1RM y la tendencia.
+
+**Récord**:
+Una serie de sentadilla, banca o peso muerto de competencia cuyo **e1RM** de confianza alta supera al mejor de todas las demás series de ese ejercicio. Igualarlo no es récord, y tampoco lo es la primera serie con e1RM de confianza alta, porque no hay contra qué compararla.
+_Avoid_: PR, marca personal
 
 **Trac**:
 La autoevaluación diaria del atleta, del 1 al 5, de fatiga por patrón (pierna, empuje, tracción), **Sueño**, recuperación, motivación y técnica. Una por fecha, entrene o no.
