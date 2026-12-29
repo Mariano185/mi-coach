@@ -23,6 +23,7 @@
 .boton--secundario { background: var(--sup2); color: var(--texto); box-shadow: inset 0 0 0 1px var(--linea); }
 .boton--secundario:hover { background: var(--sup3); box-shadow: inset 0 0 0 1px var(--linea); }
 .boton--ancho { width: 100%; }
+.boton__cuenta { font-weight: 460; opacity: 0.75; }
 .botones { display: flex; flex-wrap: wrap; gap: 10px; }
 
 .redondo {
@@ -92,6 +93,7 @@
 .hoja__cabecera::before { content: ""; position: absolute; left: 50%; top: 8px; width: 40px; height: 4px; margin-left: -20px; border-radius: 9px; background: var(--sup3); }
 .hoja__cuerpo { display: grid; gap: 16px; align-content: start; padding: 6px 20px calc(22px + env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; }
 .hoja__cuerpo:has(+ .hoja__pie) { padding-bottom: 22px; }
+.falla { font-size: 14px; line-height: 1.4; color: var(--alerta); }
 .hoja__pie { display: grid; gap: 8px; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linea); }
 html:has(.hoja[open]) { overflow: hidden; }
 @keyframes hoja-sube { from { transform: translateY(100%); } }

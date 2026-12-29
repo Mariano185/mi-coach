@@ -6,6 +6,7 @@ import type {
   ProgramSet,
   ProgresionEjercicioSerie,
   ResumenDia,
+  TracEntry,
 } from "../types";
 
 /** Qué contesta al guardar una serie. */
@@ -65,6 +66,7 @@ export function crearServidor() {
     mejorE1rm: null as number | null,
     records: [] as ResumenDia["records"],
     notasAtleta: null as string | null,
+    trac: new Map<string, Partial<TracEntry>>(),
     /** Sesiones anteriores, las mismas para los dos ejercicios. */
     sesiones: [] as Array<{ fecha: string; series: Array<Partial<ProgresionEjercicioSerie>> }>,
     congelarLecturas() {
@@ -183,12 +185,19 @@ export function crearServidor() {
         s.notasAtleta = (JSON.parse(String(opciones.body)) as { notas_atleta: string | null }).notas_atleta;
         return json(dia());
       }
+      if (opciones.method === "PUT" && ruta === "/api/trac") {
+        if (!s.conexion) throw new TypeError("Failed to fetch");
+        const trac = JSON.parse(String(opciones.body)) as TracEntry;
+        s.trac.set(trac.fecha, trac);
+        return json(trac);
+      }
       if (ruta === "/api/health") {
         if (!s.conexion) throw new TypeError("Failed to fetch");
         return json({ ok: true });
       }
       // Sin conexión, las lecturas salen del cache del service worker si lo hay.
       if (!s.conexion && !s.cache) throw new TypeError("Failed to fetch");
+      if (ruta.startsWith("/api/trac?fecha=")) return json(s.trac.get(ruta.slice(16)) ?? null);
       const dato = leer(ruta, s.cache?.series ?? s.series);
       return dato === null ? json({ error: "no encontrado" }, 404) : json(dato, 200, s.cache?.fecha);
     })

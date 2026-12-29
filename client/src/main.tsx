@@ -11,6 +11,7 @@ import "./estilos/piezas.css";
 import "./estilos/implemento.css";
 import "./estilos/ejercicio.css";
 import "./estilos/resumen.css";
+import "./estilos/trac.css";
 import "./estilos/forge-fuentes.css";
 import "./estilos/forge.css";
 

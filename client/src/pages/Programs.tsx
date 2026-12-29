@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import useSWR from "swr";
-import { Navigate, Outlet, useOutletContext } from "react-router-dom";
+import { Navigate, Outlet, useLocation, useOutletContext } from "react-router-dom";
 import type { MesocicloConSemanas, ProgramWeek } from "../types";
 import { swrKeys } from "../swr";
 import { rutas } from "../marco/rutas";
@@ -91,6 +91,7 @@ export function useProgramsContext(): ProgramsContext {
 // (o del más reciente). Si no hay mesociclos todavía, cae a la primera semana global.
 export function ProgramIndexRedirect() {
   const { weeks, mesociclos, mesocicloActivo } = useProgramsContext();
+  const { search } = useLocation();
 
   const weeksDelMesociclo =
     mesociclos.length === 0
@@ -99,5 +100,6 @@ export function ProgramIndexRedirect() {
 
   const first = (weeksDelMesociclo[0] ?? weeks[0])?.id;
   if (first == null) return null;
-  return <Navigate to={rutas.semana(first)} replace />;
+  // Con la hoja que venga en la dirección: /trac?returnTo=/programs llega así.
+  return <Navigate to={rutas.semana(first) + search} replace />;
 }
