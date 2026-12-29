@@ -106,8 +106,8 @@ export function HojaTrac({ fecha: pedida, onCerrar }: { fecha: string | null; on
           ))}
         </>
       ) : error ? (
-        <div role="alert">
-          <p>No se pudo leer el Trac de esa fecha.</p>
+        <div className="sin-leer" role="alert">
+          <p>No se pudo leer el Trac de esa fecha. Hace falta conexión.</p>
           <button type="button" className="boton boton--secundario" onClick={() => void mutate()}>
             Reintentar
           </button>

@@ -94,6 +94,8 @@
 .hoja__cuerpo { display: grid; grid-auto-rows: max-content; gap: 16px; align-content: start; padding: 6px 20px calc(22px + env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; }
 .hoja__cuerpo:has(+ .hoja__pie) { padding-bottom: 22px; }
 .falla { font-size: 14px; line-height: 1.4; color: var(--alerta); }
+/* Una lectura que falló sin nada guardado para mostrar. */
+.sin-leer { display: grid; justify-items: start; gap: 14px; }
 .hoja__pie { display: grid; gap: 8px; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linea); }
 html:has(.hoja[open]) { overflow: hidden; }
 @keyframes hoja-sube { from { transform: translateY(100%); } }

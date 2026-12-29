@@ -73,7 +73,7 @@ export function Nutricion() {
           </aside>
         </div>
       ) : error ? (
-        <div className="nutricion__falla" role="alert">
+        <div className="sin-leer" role="alert">
           <p>No se pudo cargar este día. Hace falta conexión para verlo por primera vez.</p>
           <button type="button" className="boton" onClick={() => void mutate()}>
             Reintentar

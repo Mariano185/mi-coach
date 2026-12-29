@@ -151,7 +151,7 @@ describe("cargar la ingesta", () => {
   it("sin saber qué había en la fecha no deja guardar encima", async () => {
     servidor.conexion = false;
     await abrirHoja();
-    expect(screen.getByText("No se pudo leer lo cargado en esa fecha.")).toBeTruthy();
+    expect(screen.getByText("No se pudo leer lo cargado en esa fecha. Hace falta conexión.")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Guardar ingesta" }) as HTMLButtonElement).disabled).toBe(true);
   });
 });

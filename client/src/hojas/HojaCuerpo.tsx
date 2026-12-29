@@ -166,8 +166,8 @@ export function HojaCuerpo({ fecha: pedida, onCerrar }: { fecha: string | null; 
           </label>
         </fieldset>
       ) : error ? (
-        <div role="alert">
-          <p>No se pudo leer lo cargado en esa fecha.</p>
+        <div className="sin-leer" role="alert">
+          <p>No se pudo leer lo cargado en esa fecha. Hace falta conexión.</p>
           <button type="button" className="boton boton--secundario" onClick={() => void mutate()}>
             Reintentar
           </button>

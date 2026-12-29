@@ -7,7 +7,6 @@
 .cuerpo .segmento { margin-bottom: 12px; }
 .leyenda .cuerpo__trazo { width: 16px; height: 3px; background: var(--accion); }
 .leyenda .cuerpo__punto { width: 7px; height: 7px; border-radius: 50%; background: var(--apagado); }
-.cuerpo__falla { display: grid; justify-items: start; gap: 14px; }
 
 /* ---------- Perímetros ---------- */
 .perimetros ul { display: grid; gap: 22px; margin-top: 12px; }

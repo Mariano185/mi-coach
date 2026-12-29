@@ -37,8 +37,8 @@ export function HojaBasico({ id, onCerrar }: { id: number; onCerrar: () => void 
           <p>Todavía no hay series a RPE 7 o más. Con la primera vas a ver tu e1RM acá.</p>
         )
       ) : error ? (
-        <div role="alert">
-          <p>No se pudo leer el historial.</p>
+        <div className="sin-leer" role="alert">
+          <p>No se pudo leer el historial. Hace falta conexión.</p>
           <button type="button" className="boton boton--secundario" onClick={() => void mutate()}>
             Reintentar
           </button>

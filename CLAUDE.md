@@ -199,7 +199,7 @@ opcional con Tailscale Funnel: `docs/deploy/TAILSCALE.md`. Atajo de iOS para los
 - Tipos compartidos espejados en `server/src/types.ts` y `client/src/types.ts` (mantener en sync).
 - **Estilos**: CSS plano en `client/src/estilos/`, sin estilos en línea salvo valores calculados. Colores,
   sombras y curvas son variables de `base.css`, con sus dos temas (`data-tema` en `<html>`, `tema.ts`);
-  la tarima (ejercicio, resumen, ingreso) es siempre oscura. Una sola fuente variable (Mona Sans).
+  la `.tarima` (donde se ve la barra) es siempre oscura. Una sola fuente variable (Mona Sans).
   Teléfono primero; escritorio desde 900 px. Los campos llevan 16 px o más: con menos, iOS hace zoom.
 - **Navegación**: direcciones solo en `marco/rutas.ts` (traduce las viejas); se cambia de pantalla con
   `Enlace`/`useIr` (`marco/transicion.tsx`), que animan y respetan movimiento reducido. Las hojas viven en

@@ -43,7 +43,7 @@ export function Cuerpo() {
           {registros.length > 0 ? <Registros registros={registros} /> : null}
         </>
       ) : error ? (
-        <div className="cuerpo__falla" role="alert">
+        <div className="sin-leer" role="alert">
           <p>No se pudieron cargar tus registros. Hace falta conexión para verlos por primera vez.</p>
           <button type="button" className="boton" onClick={() => void mutate()}>
             Reintentar
