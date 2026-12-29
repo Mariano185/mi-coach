@@ -1,4 +1,4 @@
-// La carga dibujada. Es decorativa: el peso está siempre escrito al lado, y los discos también.
+// La carga dibujada. Es decorativa: el peso está siempre escrito al lado, y los discos, para el lector de pantalla.
 import type { CSSProperties } from "react";
 import { acotar, num } from "../numero";
 import type { Disco } from "./discos";

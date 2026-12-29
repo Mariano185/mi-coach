@@ -2,7 +2,6 @@
    Todo se mide sobre --alto. */
 
 .implemento { --alto: 136px; margin: 0 0 12px; }
-.implemento p { min-height: 21px; margin-top: 8px; text-align: center; font-size: 14px; color: var(--tenue); font-variant-numeric: tabular-nums; }
 /* Un peso que no se arma: queda solo el número. Mientras se escribe guarda el lugar, porque a
    mitad de un número ("1", "14") casi nunca se arma y la pantalla saltaría. */
 .implemento--no { height: 0; margin: 0; overflow: hidden; opacity: 0; transition: opacity 0.2s; }

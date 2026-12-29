@@ -16,7 +16,8 @@ export function Carga({ ej, kg, objetivo }: { ej: ConImplemento; kg: number; obj
     return (
       <div className={`implemento${lado ? "" : " implemento--no"}`}>
         <Barra lado={lado ?? []} />
-        <p>{lado ? textoDiscos(lado, ej.barra_kg) : null}</p>
+        {/* El dibujo ya lo muestra: escrito va solo para el lector de pantalla. */}
+        <p className="solo-lector">{lado ? textoDiscos(lado, ej.barra_kg) : null}</p>
       </div>
     );
   }
