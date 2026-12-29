@@ -64,6 +64,9 @@ const serie = (id: number, ej: number, n: number, cambios: Partial<ProgramSet> =
 export function crearServidor() {
   const s = {
     conexion: true,
+    sesion: { authenticated: true, password_configured: true },
+    /** La que acepta el ingreso. */
+    clave: "correcta",
     /** Contestación por número de serie; las que no están contestan "ok". */
     respuestas: new Map<number, Respuesta>(),
     pedidos: [] as Pedido[],
@@ -156,7 +159,7 @@ export function crearServidor() {
       return filas;
     }
     if (ruta === "/api/cuerpo") return s.cuerpo;
-    if (ruta === "/api/auth/status") return { authenticated: true, password_configured: true };
+    if (ruta === "/api/auth/status") return s.sesion;
     const progresion = ruta.match(/^\/api\/coach\/progresion\/(\d+)/);
     if (progresion) return { ejercicio: { id: Number(progresion[1]), nombre: "Banca" }, sesiones: s.sesiones };
     if (ruta === "/api/program/weeks/1") {
@@ -251,6 +254,13 @@ export function crearServidor() {
           a.fecha.localeCompare(b.fecha)
         );
         return json(registro);
+      }
+      if (opciones.method === "POST" && ruta === "/api/auth/login") {
+        if (!s.conexion) throw new TypeError("Failed to fetch");
+        const { password } = JSON.parse(String(opciones.body)) as { password: string };
+        if (password !== s.clave) return json({ error: "password incorrecto" }, 401);
+        s.sesion.authenticated = true;
+        return json({ ok: true });
       }
       if (ruta === "/api/health") {
         if (!s.conexion) throw new TypeError("Failed to fetch");

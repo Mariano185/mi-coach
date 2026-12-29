@@ -17,8 +17,7 @@ import "./estilos/dia.css";
 import "./estilos/ejercicio.css";
 import "./estilos/resumen.css";
 import "./estilos/trac.css";
-import "./estilos/forge-fuentes.css";
-import "./estilos/forge.css";
+import "./estilos/ingreso.css";
 
 iniciarTema();
 escucharHistorial(); // antes del router: tiene que marcar la dirección primero

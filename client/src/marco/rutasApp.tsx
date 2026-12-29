@@ -7,11 +7,11 @@ import {
   useLocation,
   useSearchParams,
 } from "react-router-dom";
-import { Login } from "../pages/Login";
 import { Dia } from "../pantallas/Dia";
 import { Cuerpo } from "../pantallas/cuerpo/Cuerpo";
 import { Hoy } from "../pantallas/hoy/Hoy";
 import { Nutricion } from "../pantallas/nutricion/Nutricion";
+import { Ingreso } from "../pantallas/Ingreso";
 import { Programa } from "../pantallas/Programa";
 import { Resumen } from "../pantallas/Resumen";
 import { Ejercicio } from "../pantallas/ejercicio/Ejercicio";
@@ -87,7 +87,7 @@ export const crearRouter = () =>
         { path: "/weight", element: <RutaVieja /> },
         { path: "/programs/*", element: <RutaVieja /> },
         { path: "/trac", element: <TracViejo /> },
-        { path: rutas.ingreso, element: <Login /> },
+        { path: rutas.ingreso, element: <Ingreso /> },
         {
           element: (
             <RequiereSesion>

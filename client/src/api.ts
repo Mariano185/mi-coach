@@ -1,19 +1,9 @@
 // Cliente fetch tipado. Una función por endpoint. Rutas relativas (proxy de Vite → :3001).
 import type {
-  Exercise,
   IngestaDiaria,
-  Mesociclo,
-  MesocicloConSemanas,
-  NutricionDia,
   ProgramDayDetail,
-  ProgramExerciseDetail,
-  ProgramSet,
-  ProgramWeek,
-  ProgramWeekDetail,
   RegistroCorporal,
-  Stats,
   TracEntry,
-  UpdateProgramSetTargetInput,
   UpsertIngestaDiariaInput,
   UpsertRegistroCorporalInput,
   UpsertTracInput,
@@ -84,7 +74,7 @@ export async function req<T>(url: string, options?: RequestInit): Promise<T> {
     // El server sí respondió: la sesión venció o no existe. Acá sí es un 401 real.
     setAuthedFlag(false);
     redirectToLogin();
-    throw new Error("no autenticado");
+    throw new ErrorHttp(401, true, "la sesión venció");
   }
 
   if (!res.ok) {
@@ -97,58 +87,22 @@ export async function req<T>(url: string, options?: RequestInit): Promise<T> {
   return dato;
 }
 
+// Las lecturas van por SWR (swr.ts) y las series por registro/registro.ts.
 export const api = {
-  getExercises: () => req<Exercise[]>("/api/exercises"),
-
   upsertCuerpo: (input: UpsertRegistroCorporalInput) =>
     req<RegistroCorporal>("/api/cuerpo", { method: "PUT", body: JSON.stringify(input) }),
-
-  getStats: () => req<Stats>("/api/stats"),
-
-  // Mesociclos
-  getMesociclos: () => req<MesocicloConSemanas[]>("/api/mesociclos"),
-  getMesociclo: (id: number) =>
-    req<Mesociclo & { semanas: ProgramWeek[] }>(`/api/mesociclos/${id}`),
-
-  // Programa estructurado
-  getProgramWeeks: () => req<ProgramWeek[]>("/api/program/weeks"),
-  getProgramWeeksByMesociclo: (id: number | null) =>
-    req<ProgramWeek[]>(
-      id == null ? "/api/program/weeks?mesociclo_id=null" : `/api/program/weeks?mesociclo_id=${id}`
-    ),
-  getProgramWeek: (id: number) => req<ProgramWeekDetail>(`/api/program/weeks/${id}`),
-  getProgramDay: (id: number) => req<ProgramDayDetail>(`/api/program/days/${id}`),
+  upsertTrac: (input: UpsertTracInput) =>
+    req<TracEntry>("/api/trac", { method: "PUT", body: JSON.stringify(input) }),
+  upsertIngesta: (input: UpsertIngestaDiariaInput) =>
+    req<IngestaDiaria>("/api/ingesta", { method: "PUT", body: JSON.stringify(input) }),
   updateProgramDay: (
     id: number,
-    input: {
-      titulo?: string | null;
-      warmup?: string | null;
-      notas?: string | null;
-      notas_atleta?: string | null;
-      fecha?: string | null;
-      hora_inicio?: string | null;
-      hora_fin?: string | null;
-    }
+    input: Partial<Pick<ProgramDayDetail, "notas_atleta" | "fecha" | "hora_inicio" | "hora_fin">>
   ) =>
     req<ProgramDayDetail>(`/api/program/days/${id}`, {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
-  getProgramExercise: (id: number) =>
-    req<ProgramExerciseDetail>(`/api/program/exercises/${id}`),
-  updateProgramSetTarget: (id: number, input: UpdateProgramSetTargetInput) =>
-    req<ProgramSet>(`/api/program/sets/${id}/target`, {
-      method: "PATCH",
-      body: JSON.stringify(input),
-    }),
-
-  getTrac: (fecha: string) => req<TracEntry | null>(`/api/trac?fecha=${fecha}`),
-  upsertTrac: (input: UpsertTracInput) =>
-    req<TracEntry>("/api/trac", { method: "PUT", body: JSON.stringify(input) }),
-  getIngesta: (fecha: string) => req<IngestaDiaria | null>(`/api/ingesta?fecha=${fecha}`),
-  upsertIngesta: (input: UpsertIngestaDiariaInput) =>
-    req<IngestaDiaria>("/api/ingesta", { method: "PUT", body: JSON.stringify(input) }),
-  getNutricionDia: (fecha: string) => req<NutricionDia>(`/api/nutricion/dia?fecha=${fecha}`),
 
   // Auth
   login: (password: string) =>
