@@ -125,8 +125,10 @@ Tabla completa de endpoints en el `README.md` (raíz). Resumen de lo no obvio:
   `new Date()`, así que se fija en tests con fake timers (vitest corre con `TZ` de Argentina).
   Con `cargada_en` (opcional, ISO 8601 con zona) el "ahora" es ese instante: lo manda el
   teléfono porque puede enviar la serie más tarde (ADR 0004). Futuro = ahora; mal formado = `400`.
+  La respuesta dice si la serie es **Récord** (`es_record`, `mejor_e1rm_anterior`; reglas en `server/src/sesion.ts`).
   Esto **reemplaza** al viejo botón "Registrar día": no existe más `POST /days/:id/complete`.
 - **`PATCH /program/sets/:id/target`** — el coach corrige la prescripción (`target_*`) sin tocar lo real.
+- **`GET /program/days/:id/resumen`** — cierre del día: series, duración, tonelaje y Récords que siguen vigentes.
 - **`GET /coach/analisis?dias=42`** — todo lo que el coach necesita en un JSON: e1RM, progresión,
   RPE, peso corporal, volumen por músculo (`v_volumen_por_musculo`), sesiones realizadas, Trac reciente, Ingesta diaria,
   Pasos diarios (`pasos_diarios`: solo las fechas que llegaron), library, mesociclos.

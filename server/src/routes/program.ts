@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db } from "../db.js";
 import { hoyLocal } from "../calendario.js";
 import { ahoraLocal } from "../reloj.js";
+import { recordDeSerie, resumenDelDia } from "../sesion.js";
 import { momentoDeCarga } from "../validacion/momento.js";
 import { validarObjetivo } from "../validacion/objetivo-nutricional.js";
 import type {
@@ -210,6 +211,17 @@ programRouter.get("/days/:id", (req, res) => {
     exercises,
   };
   res.json(detail);
+});
+
+// GET /api/program/days/:id/resumen — cierre de la sesión: series, duración, tonelaje y Récords
+// que ese día tiene vigentes.
+programRouter.get("/days/:id/resumen", (req, res) => {
+  const id = Number(req.params.id);
+  if (!Number.isInteger(id)) return res.status(400).json({ error: "id inválido" });
+
+  const resumen = resumenDelDia(db, id);
+  if (!resumen) return res.status(404).json({ error: "día no encontrado" });
+  res.json(resumen);
 });
 
 // PATCH /api/program/days/:id — editar metadata del día.
@@ -514,6 +526,7 @@ programRouter.delete("/weeks/:id", (req, res) => {
 // PATCH /api/program/sets/:id — completar/editar valores reales de una serie.
 // `cargada_en` (opcional, ISO 8601 con zona) es el momento en que se cargó, si se envía más
 // tarde: fecha y horas del día salen de ahí en vez de "ahora" (ADR 0004).
+// Además de la serie, dice si es Récord y cuál era el mejor e1RM sin contarla.
 programRouter.patch("/sets/:id", (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return res.status(400).json({ error: "id inválido" });
@@ -598,10 +611,8 @@ programRouter.patch("/sets/:id", (req, res) => {
   });
   tx();
 
-  const updated = db
-    .prepare("SELECT * FROM v_program_sets_e1rm WHERE id = ?")
-    .get(id);
-  res.json(updated);
+  const updated = db.prepare("SELECT * FROM v_program_sets_e1rm WHERE id = ?").get(id) as ProgramSet;
+  res.json({ ...updated, ...recordDeSerie(db, id) });
 });
 
 // PATCH /api/program/sets/:id/target — el coach corrige la prescripción (target_reps/rpe/peso)

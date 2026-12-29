@@ -338,6 +338,25 @@ export interface ProgramExerciseDetail extends ProgramExercise {
   sets: Array<ProgramSet & { e1rm: number | null; e1rm_confianza: E1rmConfianza | null; tonelaje: number | null }>;
 }
 
+/** Lo que PATCH /program/sets/:id suma a la serie. Récord: ver GLOSSARY.md. */
+export interface RecordDeSerie {
+  es_record: boolean;
+  /** Mejor e1RM de confianza alta del ejercicio sin contar esta serie. null si no compite por un
+   *  Récord (otro ejercicio, sin e1RM de confianza alta) o si no hay otra con qué comparar. */
+  mejor_e1rm_anterior: number | null;
+}
+
+// GET /program/days/:id/resumen
+export interface ResumenDia {
+  day_id: number;
+  n_series: number;
+  n_series_hechas: number;
+  duracion_min: number | null; // null si falta la hora de inicio o la de fin
+  tonelaje: number;
+  /** Récords que siguen vigentes: si después se superó, ya no está acá. */
+  records: Array<{ exercise_id: number; nombre: string; e1rm: number; anterior: number }>;
+}
+
 // Inputs
 export interface UpdateProgramSetInput {
   real_peso?: number | null;

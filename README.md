@@ -239,9 +239,10 @@ Todas las rutas (salvo las públicas) requieren cookie de sesión o header `X-Co
 | POST | `/api/program/weeks` | crear semana estructurada completa (uso del coach), con Objetivo nutricional opcional (`objetivo_kcal/_proteina_g/_carbohidratos_g/_grasas_g`, los cuatro juntos, + `nota_nutricional`, `objetivos_pautados_en`) |
 | GET/PATCH/DELETE | `/api/program/weeks/:id` | semana + días / editar (también el Objetivo nutricional; corregirlo no mueve `objetivos_pautados_en`) / borrar |
 | GET/PATCH | `/api/program/days/:id` | día + ejercicios / editar metadata (título, fecha, horarios, notas del coach, notas del atleta) |
+| GET | `/api/program/days/:id/resumen` | cierre del día: series, duración, tonelaje y Récords vigentes |
 | POST | `/api/program/days/:id/exercises` | agregar ejercicio (con series) a un día |
 | GET/PATCH/DELETE | `/api/program/exercises/:id` | ejercicio + series / swap-editar / borrar |
-| PATCH | `/api/program/sets/:id` | completar serie real (el primer valor cargado autosetea fecha/hora del día). `cargada_en` opcional: instante ISO 8601 con zona en que se cargó, si se envía más tarde |
+| PATCH | `/api/program/sets/:id` | completar serie real (el primer valor cargado autosetea fecha/hora del día). `cargada_en` opcional: instante ISO 8601 con zona en que se cargó, si se envía más tarde. La respuesta suma `es_record` y `mejor_e1rm_anterior` |
 | PATCH | `/api/program/sets/:id/target` | corregir la prescripción de una serie |
 | GET | `/api/coach/analisis?dias=42` | análisis agregado para el coach |
 | GET | `/api/coach/semana/:week_id` | devolución semanal: programa completo y contexto por fecha |
