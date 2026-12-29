@@ -53,7 +53,7 @@ npm install        # raíz — instala ambos workspaces
 npm run dev        # server :3001 + client :5173 (concurrently)
 npm run build      # tsc server + vite build client
 npm run serve      # node server/dist/index.js (modo prod, sirve SPA + API en :3001)
-npm test --workspace server   # tests de API
+npm test           # tests de la API (server) y del registro de series (client)
 ```
 
 En **producción**, un solo proceso Express sirve la API en `/api/*` y el `client/dist`
@@ -135,7 +135,7 @@ Tabla completa de endpoints en el `README.md` (raíz). Resumen de lo no obvio:
 - Semanas/días/ejercicios tienen PATCH de merge parcial (solo pisa campos presentes en el body) y
   DELETE con cascade.
 
-**Flujo de registro:** UI edita `program_sets` reales (PATCH con autosave debounced) → el día
+**Flujo de registro:** UI edita `program_sets` reales (autosave, ver "Registro de series") → el día
 cuenta como entrenado automáticamente y se consulta en Programas. No hay paso manual de registro.
 
 ---
@@ -185,6 +185,10 @@ opcional con Tailscale Funnel: `docs/deploy/TAILSCALE.md`. Atajo de iOS para los
 - **e1RM siempre desde la vista** `v_program_sets_e1rm` (RPE + tabla RTS, con `e1rm_confianza`),
   nunca recalculado a mano en JS/SQL ad-hoc. "Mejor e1RM" y tendencia filtran
   `e1rm_confianza = 'alta'`.
+- **Registro de series** (`client/src/registro/`, ADR 0004): las pantallas nunca llaman a la API de
+  series. Escriben con `guardarSerie()` y leen con los hooks de `lecturas.ts`, que superponen a lo
+  leído lo que está solo en el teléfono (series, avance del día y de la semana). La cola vive en
+  `localStorage`, se envía en orden y no junta cambios. Una serie sin confirmar no tiene e1RM.
 - Imports ESM con extensión `.js` en el server (TS compila a ESM).
 - Tipos compartidos espejados en `server/src/types.ts` y `client/src/types.ts` (mantener en sync).
 - Frontend: tema "Forge" (lima `#c8f54a`, Oswald display) en `client/src/styles.css`. Drill-down semana→día→ejercicio con tabs OBJETIVO/REAL.

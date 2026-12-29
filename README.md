@@ -42,7 +42,7 @@ Otros scripts:
 
 - `npm run build` — compila server (tsc) + client (vite build).
 - `npm run serve` — modo producción: un solo proceso en :3001 sirve la API y el `client/dist` como SPA.
-- `npm test --workspace server` — tests de la API (vitest + supertest, DB en memoria).
+- `npm test` — tests de la API (vitest + supertest, DB en memoria) y de la pantalla de ejercicio del client, con la red simulada (vitest + jsdom).
 
 Variables de entorno útiles:
 

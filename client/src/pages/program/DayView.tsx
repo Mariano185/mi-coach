@@ -1,13 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
-import useSWR from "swr";
 import { api } from "../../api";
-import type { ProgramDayDetail, ProgramExerciseCard, Seccion } from "../../types";
-import { swrKeys } from "../../swr";
+import type { ProgramExerciseCard, Seccion } from "../../types";
 import { IconBack, IconLayers } from "../../components/icons";
 import { CoachNotes } from "../../components/CoachNotes";
 import { Expandable } from "../../components/Expandable";
 import { hoyLocal } from "../../fecha";
+import { useDia } from "../../registro/lecturas";
 import { useHoja } from "../../hojas/useHoja";
 import { rutas } from "../../marco/rutas";
 import { useIr } from "../../marco/transicion";
@@ -30,8 +29,7 @@ export function DayView() {
   const { abrir } = useHoja();
 
   const valid = Number.isInteger(dayId);
-  const dayKey = valid ? swrKeys.programDay(dayId) : null;
-  const { data, error, mutate } = useSWR<ProgramDayDetail>(dayKey);
+  const { data, error, mutate } = useDia(valid ? dayId : null);
 
   // Campos de sesión editables localmente, sincronizados al blur.
   // fecha/hora_inicio se autosetean solas en el server al cargar el primer valor de una serie

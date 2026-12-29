@@ -2,7 +2,9 @@ import { Outlet } from "react-router-dom";
 import { Hojas } from "../hojas/Hojas";
 import { useHoja } from "../hojas/useHoja";
 import { Icono, type NombreIcono } from "../piezas/Icono";
-import { SinConexion } from "./Avisos";
+import { usePrecarga } from "../registro/precarga";
+import { useEnvio } from "../registro/useEnvio";
+import { SeriesRechazadas, SinConexion, SinLugar } from "./Avisos";
 import { rutas } from "./rutas";
 import { Enlace } from "./transicion";
 
@@ -23,6 +25,8 @@ const enlaces = SECCIONES.map(({ a, nombre, icono }) => (
 // Navegación por secciones: abajo en el teléfono, al costado en escritorio.
 export function Marco() {
   const { abrir } = useHoja();
+  useEnvio();
+  usePrecarga();
   return (
     <div className="marco">
       <nav className="riel" aria-label="Secciones">
@@ -34,7 +38,11 @@ export function Marco() {
         </button>
       </nav>
       <div className="marco__contenido">
-        <SinConexion />
+        <div className="franjas">
+          <SinConexion />
+          <SinLugar />
+          <SeriesRechazadas />
+        </div>
         <main>
           <Outlet />
         </main>

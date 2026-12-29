@@ -1,33 +1,27 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
-import { api } from "../../api";
-import type { ProgramExerciseDetail, ProgramSet } from "../../types";
-import { IconBack, IconCloudCheck, IconCloudOff, IconCloudSync } from "../../components/icons";
+import { IconBack, IconCloudCheck, IconCloudSync } from "../../components/icons";
 import { CoachNotes } from "../../components/CoachNotes";
 import { Expandable } from "../../components/Expandable";
 import { E1rmValor } from "../../components/E1rmValor";
+import { useEjercicio } from "../../registro/lecturas";
+import { guardarSerie, type Cambios } from "../../registro/registro";
+import type { EjercicioVisto, SerieVista } from "../../registro/superponer";
 import { rutas } from "../../marco/rutas";
 import { useIr } from "../../marco/transicion";
 
 type Tab = "objetivo" | "real";
-type SyncState = "synced" | "saving" | "error";
 
-const DEBOUNCE_MS = 2000;
-
-// Campo numérico de una serie: avisa cambios via onChange (sin guardado propio).
+// Campo numérico de una serie: avisa el valor al salir del campo.
 function SetCell({
   value,
   placeholder,
   onCommit,
-  onDirty,
-  onBlur: onBlurExtra,
   ariaLabel,
 }: {
   value: number | null;
   placeholder: string;
   onCommit: (v: number | null) => void;
-  onDirty: () => void;
-  onBlur?: () => void;
   ariaLabel: string;
 }) {
   const [draft, setDraft] = useState(value == null ? "" : String(value));
@@ -40,7 +34,6 @@ function SetCell({
     const next = trimmed === "" ? null : Number(trimmed.replace(",", "."));
     const normalized = next != null && Number.isFinite(next) ? next : null;
     if (normalized !== value) onCommit(normalized);
-    onBlurExtra?.();
   }
 
   return (
@@ -50,147 +43,46 @@ function SetCell({
       className=""
       placeholder={placeholder}
       value={draft}
-      onChange={(e) => {
-        setDraft(e.target.value);
-        onDirty();
-      }}
+      onChange={(e) => setDraft(e.target.value)}
       onBlur={handleBlur}
     />
   );
 }
 
-// Indicador de sync arriba a la derecha.
-function SyncStatus({ state, onFlush }: { state: SyncState; onFlush: () => void }) {
-  const canClick = state === "error";
-  if (state === "synced") {
-    return (
-      <span className="sync-status sync-ok" aria-label="Guardado">
-        <IconCloudCheck width={20} height={20} />
-      </span>
-    );
-  }
-  if (state === "saving") {
-    return (
-      <span className="sync-status sync-saving" aria-label="Guardando…">
-        <IconCloudSync width={20} height={20} />
-      </span>
-    );
-  }
-  return (
-    <button
-      className="sync-status sync-error"
-      aria-label="Error al guardar — tap para reintentar"
-      onClick={canClick ? onFlush : undefined}
-    >
-      <IconCloudOff width={20} height={20} />
-    </button>
+// Dónde está lo cargado: en el server o todavía solo en el teléfono.
+function EstadoGuardado({ enTelefono }: { enTelefono: boolean }) {
+  return enTelefono ? (
+    <span className="sync-status sync-saving" role="status">
+      <IconCloudSync width={20} height={20} /> En el teléfono
+    </span>
+  ) : (
+    <span className="sync-status sync-ok" role="status">
+      <IconCloudCheck width={20} height={20} /> Guardado
+    </span>
   );
 }
 
 export function ExerciseView() {
-  const { exerciseId: exerciseIdParam } = useParams();
-  const exerciseId = Number(exerciseIdParam);
-  const { dayId: dayIdParam } = useParams();
+  const { dayId: dayIdParam, exerciseId: exerciseIdParam } = useParams();
   const dayId = Number(dayIdParam);
   const ir = useIr();
-  const [data, setData] = useState<ProgramExerciseDetail | null>(null);
+  const { data, error } = useEjercicio(Number(exerciseIdParam));
   const [tab, setTab] = useState<Tab>("real");
-  const [err, setErr] = useState("");
-  const [syncState, setSyncState] = useState<SyncState>("synced");
 
-  // Cola de patches pendientes: setId → campos a enviar.
-  const pending = useRef<Map<number, Partial<Record<"real_peso" | "real_reps" | "real_rpe", number | null>>>>(new Map());
-  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const flushingRef = useRef(false);
-
-  useEffect(() => {
-    if (!Number.isInteger(exerciseId)) {
-      setErr("ejercicio inválido");
-      return;
-    }
-    api.getProgramExercise(exerciseId).then(setData).catch((e) => setErr(e.message));
-  }, [exerciseId]);
-
-  const flush = useCallback(async () => {
-    if (flushingRef.current || pending.current.size === 0) return;
-    flushingRef.current = true;
-    setSyncState("saving");
-
-    const snapshot = new Map(pending.current);
-    pending.current.clear();
-
-    try {
-      const updates = await Promise.all(
-        [...snapshot.entries()].map(([setId, patch]) =>
-          api.updateProgramSet(setId, patch)
-        )
-      );
-      // Actualizar state con las respuestas reales del server.
-      setData((prev) =>
-        prev
-          ? {
-              ...prev,
-              sets: prev.sets.map((s) => {
-                const updated = updates.find((u) => u.id === s.id);
-                return updated ?? s;
-              }),
-            }
-          : prev
-      );
-      setSyncState("synced");
-    } catch (e) {
-      // Devolver los patches fallidos a la cola para que el usuario pueda reintentar.
-      for (const [k, v] of snapshot) {
-        if (!pending.current.has(k)) pending.current.set(k, v);
-      }
-      setErr((e as Error).message);
-      setSyncState("error");
-    } finally {
-      flushingRef.current = false;
-    }
-  }, []);
-
-  // Flush al desmontar (usuario navega fuera sin esperar el debounce).
-  useEffect(() => {
-    return () => {
-      if (debounceTimer.current) clearTimeout(debounceTimer.current);
-      if (pending.current.size > 0) void flush();
-    };
-  }, [flush]);
-
-  // Marca nube amarilla mientras el usuario está tipeando (antes de commitear).
-  function onDirty() {
-    if (syncState === "synced") setSyncState("saving");
-  }
-
-  // Registra un cambio committeado (onBlur del campo): merge en la cola y debounce.
-  function schedulePatch(
-    set: ProgramSet,
-    patch: Partial<Record<"real_peso" | "real_reps" | "real_rpe", number | null>>
-  ) {
-    if (Object.keys(patch).length === 0) return; // llamada de onDirty, ignorar
-
-    // Actualización optimista inmediata.
-    setData((prev) =>
-      prev
-        ? { ...prev, sets: prev.sets.map((s) => (s.id === set.id ? { ...s, ...patch } : s)) }
-        : prev
+  function guardar(s: SerieVista, cambios: Cambios) {
+    if (!data) return;
+    guardarSerie(
+      {
+        set_id: s.id,
+        exercise_id: data.id,
+        day_id: data.day_id,
+        week_id: data.week_id,
+        ejercicio: data.nombre,
+        n_serie: s.n_serie,
+      },
+      { real_peso: s.real_peso, real_reps: s.real_reps, real_rpe: s.real_rpe },
+      cambios
     );
-
-    // Merge en pendientes.
-    const current = pending.current.get(set.id) ?? {};
-    pending.current.set(set.id, { ...current, ...patch });
-    setSyncState("saving");
-
-    // Debounce: resetear timer.
-    if (debounceTimer.current) clearTimeout(debounceTimer.current);
-    debounceTimer.current = setTimeout(() => void flush(), DEBOUNCE_MS);
-  }
-
-  // Cuando el usuario sale de un campo (blur): flush inmediato para no perder datos.
-  function onBlurFlush() {
-    if (debounceTimer.current) clearTimeout(debounceTimer.current);
-    void flush();
   }
 
   const stats = useMemo(() => {
@@ -206,7 +98,7 @@ export function ExerciseView() {
     return { e1rm: Math.round(e1rm * 10) / 10, tonelaje: Math.round(tonelaje) };
   }, [data]);
 
-  if (err && !data) return <p style={{ color: "var(--danger)" }}>{err}</p>;
+  if (error && !data) return <p style={{ color: "var(--danger)" }}>{(error as Error).message}</p>;
   if (!data) return <p className="muted">Cargando…</p>;
 
   return (
@@ -222,7 +114,7 @@ export function ExerciseView() {
         <span className="prog-crumb">
           Día <b>{data.dia}</b> · serie por serie
         </span>
-        <SyncStatus state={syncState} onFlush={() => void flush()} />
+        <EstadoGuardado enTelefono={data.sets.some((s) => s.en_telefono)} />
       </div>
 
       <h2 className="prog-title">{data.nombre}</h2>
@@ -261,12 +153,7 @@ export function ExerciseView() {
         {tab === "objetivo" ? (
           <ObjetivoGrid data={data} />
         ) : (
-          <RealGrid
-            data={data}
-            onPatch={schedulePatch}
-            onDirty={onDirty}
-            onBlurFlush={onBlurFlush}
-          />
+          <RealGrid data={data} onPatch={guardar} />
         )}
       </div>
 
@@ -295,7 +182,7 @@ export function ExerciseView() {
   );
 }
 
-function ObjetivoGrid({ data }: { data: ProgramExerciseDetail }) {
+function ObjetivoGrid({ data }: { data: EjercicioVisto }) {
   return (
     <div className="sets-table sets-table--objetivo" role="table" aria-label="Objetivo por serie">
       <div className="sh">#</div>
@@ -325,13 +212,9 @@ function ObjetivoGrid({ data }: { data: ProgramExerciseDetail }) {
 function RealGrid({
   data,
   onPatch,
-  onDirty,
-  onBlurFlush,
 }: {
-  data: ProgramExerciseDetail;
-  onPatch: (s: ProgramSet, p: Partial<Record<"real_peso" | "real_reps" | "real_rpe", number | null>>) => void;
-  onDirty: () => void;
-  onBlurFlush: () => void;
+  data: EjercicioVisto;
+  onPatch: (s: SerieVista, cambios: Cambios) => void;
 }) {
   return (
     <div className="sets-table sets-table--no-ok" aria-label="Real por serie">
@@ -350,8 +233,6 @@ function RealGrid({
               placeholder="kg"
               ariaLabel={`Peso serie ${s.n_serie}`}
               onCommit={(v) => onPatch(s, { real_peso: v })}
-              onDirty={onDirty}
-              onBlur={onBlurFlush}
             />
           </Campo>
           <Campo k="Reps">
@@ -360,8 +241,6 @@ function RealGrid({
               placeholder="reps"
               ariaLabel={`Reps serie ${s.n_serie}`}
               onCommit={(v) => onPatch(s, { real_reps: v })}
-              onDirty={onDirty}
-              onBlur={onBlurFlush}
             />
           </Campo>
           <Campo k="RPE">
@@ -370,13 +249,15 @@ function RealGrid({
               placeholder="rpe"
               ariaLabel={`RPE serie ${s.n_serie}`}
               onCommit={(v) => onPatch(s, { real_rpe: v })}
-              onDirty={onDirty}
-              onBlur={onBlurFlush}
             />
           </Campo>
           <div className="e1rm-cell" aria-label={`e1RM serie ${s.n_serie}`}>
             <span className="e1rm-cell-k">e1RM</span>
-            <E1rmValor e1rm={s.e1rm} confianza={s.e1rm_confianza} serie={s} />
+            {s.en_telefono ? (
+              <span className="e1rm e1rm--motivo">al enviar</span>
+            ) : (
+              <E1rmValor e1rm={s.e1rm} confianza={s.e1rm_confianza} serie={s} />
+            )}
           </div>
           <div className="target-cell" title="objetivo">
             {data.reps_text ?? "—"}×@{data.rpe_text ?? "—"}

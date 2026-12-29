@@ -23,7 +23,7 @@ export default defineConfig({
         // fuentes self-hosted.
         globPatterns: ["**/*.{js,css,html,svg,png,ico,woff2}"],
 
-        // Abrir la PWA en frío offline en una ruta profunda (/programs/days/3)
+        // Abrir la PWA en frío offline en una ruta profunda (/programa/dias/3)
         // debe resolver al shell precacheado.
         navigateFallback: "/index.html",
         // CRÍTICO: SPA y API comparten origen (mismo Express en prod). Sin
@@ -53,7 +53,8 @@ export default defineConfig({
               // pero no rutea" cuelga la request 30-60s antes de caer al cache.
               networkTimeoutSeconds: 3,
               expiration: {
-                maxEntries: 200,
+                // Un mesociclo entero precargado (registro/precarga.ts) son unas 250 respuestas.
+                maxEntries: 800,
                 maxAgeSeconds: 60 * 60 * 24 * 60, // 60 días
               },
               // OBLIGATORIO: el default de NetworkFirst también cachea status 0

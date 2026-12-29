@@ -1,12 +1,10 @@
 import { useEffect } from "react";
-import useSWR from "swr";
 import { useParams } from "react-router-dom";
-import type { ProgramWeekDetail } from "../../types";
-import { swrKeys } from "../../swr";
 import { useProgramsContext } from "../Programs";
 import { CoachNotes } from "../../components/CoachNotes";
 import { Expandable } from "../../components/Expandable";
 import { IconList, IconCalendar } from "../../components/icons";
+import { useSemana } from "../../registro/lecturas";
 import { rutas } from "../../marco/rutas";
 import { useIr } from "../../marco/transicion";
 
@@ -23,9 +21,7 @@ export function WeekView() {
   const ir = useIr();
 
   const valid = Number.isInteger(weekId);
-  const { data: detail, error } = useSWR<ProgramWeekDetail>(
-    valid ? swrKeys.programWeek(weekId) : null
-  );
+  const { data: detail, error } = useSemana(valid ? weekId : null);
 
   // La semana de la URL puede pertenecer a otro mesociclo que el guardado en
   // localStorage (ej. navegación directa, o un mesociclo activo desactualizado

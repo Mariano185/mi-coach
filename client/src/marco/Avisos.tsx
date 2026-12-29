@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { registerSW } from "virtual:pwa-register";
 import { useConnectivity } from "../connectivity";
+import { num } from "../numero";
+import { descartarRechazo, usePersiste, useRegistro, type Rechazada } from "../registro/registro";
 
 // Fija mientras dure, sin forma de cerrarla: es información de estado. Si se pudiera cerrar y
 // después apareciera un peso desactualizado sin explicación, no habría cumplido su función.
@@ -13,6 +15,47 @@ export function SinConexion() {
       <button type="button" onClick={recheck}>
         Reintentar
       </button>
+    </div>
+  );
+}
+
+function loCargado({ cambios }: Rechazada): string {
+  const partes = [
+    cambios.real_peso != null && `${num(cambios.real_peso)} kg`,
+    cambios.real_reps != null && `${num(cambios.real_reps)} reps`,
+    cambios.real_rpe != null && `RPE ${num(cambios.real_rpe)}`,
+  ].filter(Boolean);
+  return partes.length ? partes.join(", ") : "un dato borrado";
+}
+
+// Series que el server no aceptó. Quedan a la vista hasta que el atleta las descarta: hay que
+// volver a cargarlas o avisarle al coach.
+export function SeriesRechazadas() {
+  const { rechazadas } = useRegistro();
+  return (
+    <div role="alert">
+      {rechazadas.map((r) => (
+        <div key={r.id} className="franja franja--mal">
+          <span>
+            No se pudo guardar <b>{r.ejercicio}, serie {r.n_serie}</b> ({loCargado(r)}): {r.motivo}.
+          </span>
+          <button type="button" onClick={() => descartarRechazo(r.id)}>
+            Entendido
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Modo privado o teléfono sin espacio: lo pendiente está solo en memoria.
+export function SinLugar() {
+  const persiste = usePersiste();
+  const { pendientes } = useRegistro();
+  if (persiste || pendientes.length === 0) return null;
+  return (
+    <div className="franja franja--mal" role="alert">
+      <span>El teléfono no deja guardar datos. No cierres la app hasta tener conexión.</span>
     </div>
   );
 }

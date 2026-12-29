@@ -367,8 +367,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    gap: 6px;
+    height: 36px; font-size: 12px; white-space: nowrap;
     border-radius: 50%;
     border: none;
     background: transparent;

@@ -13,7 +13,6 @@ import type {
   RegistroCorporal,
   Stats,
   TracEntry,
-  UpdateProgramSetInput,
   UpdateProgramSetTargetInput,
   UpsertIngestaDiariaInput,
   UpsertRegistroCorporalInput,
@@ -50,6 +49,23 @@ export function isNetworkError(e: unknown): e is NetworkError {
   return e instanceof NetworkError;
 }
 
+// El server contestó con un error. `propio` = vino con nuestro JSON de error; sin eso puede ser
+// cualquiera en el medio (el portal de un WiFi público, un proxy) y no dice nada del pedido.
+export class ErrorHttp extends Error {
+  constructor(readonly status: number, readonly propio: boolean, mensaje: string) {
+    super(mensaje);
+    this.name = "ErrorHttp";
+  }
+}
+
+// Cuándo contestó el server cada dato leído, según su propio reloj. Lo que sale del cache del
+// service worker conserva la fecha original, así se sabe si es anterior a una serie ya guardada.
+const leidos = new WeakMap<object, number>();
+export const fechaDeLectura = (dato: object): number => leidos.get(dato) ?? 0;
+export function anotarLectura(dato: unknown, ms: number): void {
+  if (dato && typeof dato === "object") leidos.set(dato, Math.max(ms, fechaDeLectura(dato)));
+}
+
 export async function req<T>(url: string, options?: RequestInit): Promise<T> {
   let res: Response;
   try {
@@ -72,10 +88,13 @@ export async function req<T>(url: string, options?: RequestInit): Promise<T> {
   }
 
   if (!res.ok) {
-    const body = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(body.error ?? `Error ${res.status}`);
+    const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
+    const error = typeof body?.error === "string" ? body.error : null;
+    throw new ErrorHttp(res.status, error !== null, error ?? `Error ${res.status}`);
   }
-  return res.json() as Promise<T>;
+  const dato = (await res.json()) as T;
+  anotarLectura(dato, Date.parse(res.headers.get("Date") ?? "") || Date.now());
+  return dato;
 }
 
 export const api = {
@@ -117,11 +136,6 @@ export const api = {
     }),
   getProgramExercise: (id: number) =>
     req<ProgramExerciseDetail>(`/api/program/exercises/${id}`),
-  updateProgramSet: (id: number, input: UpdateProgramSetInput) =>
-    req<ProgramSet>(`/api/program/sets/${id}`, {
-      method: "PATCH",
-      body: JSON.stringify(input),
-    }),
   updateProgramSetTarget: (id: number, input: UpdateProgramSetTargetInput) =>
     req<ProgramSet>(`/api/program/sets/${id}/target`, {
       method: "PATCH",

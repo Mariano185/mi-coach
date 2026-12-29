@@ -1,0 +1,170 @@
+// Server simulado en el borde HTTP: reemplaza a fetch y nada más. Tiene un día con dos
+// ejercicios y guarda las series como el real, para que releer devuelva lo guardado.
+import { vi } from "vitest";
+import type { ProgramSet } from "../types";
+
+/** Qué contesta al guardar una serie. */
+export type Respuesta =
+  | "ok"
+  | "sin-red"
+  | "cuelga"
+  | "portal" // el WiFi público: 200 con su propia página
+  | { status: number; error?: string };
+
+export interface Pedido {
+  set_id: number;
+  body: Partial<ProgramSet> & { cargada_en?: string };
+}
+
+const BANCA = 11;
+const REMO = 12;
+export const RUTAS = {
+  banca: `/programa/dias/2/ejercicios/${BANCA}`,
+  remo: `/programa/dias/2/ejercicios/${REMO}`,
+  dia: "/programa/dias/2",
+  semana: "/programa/semanas/1",
+};
+
+const serie = (id: number, ej: number, n: number, cambios: Partial<ProgramSet> = {}): ProgramSet => ({
+  id,
+  program_exercise_id: ej,
+  n_serie: n,
+  target_reps: 5,
+  target_rpe: 8,
+  target_peso: 100,
+  real_peso: null,
+  real_reps: null,
+  real_rpe: null,
+  hecha: 0,
+  notas: null,
+  e1rm: null,
+  e1rm_confianza: null,
+  tonelaje: null,
+  rir: null,
+  ...cambios,
+});
+
+export function crearServidor() {
+  const s = {
+    conexion: true,
+    /** Contestación por número de serie; las que no están contestan "ok". */
+    respuestas: new Map<number, Respuesta>(),
+    pedidos: [] as Pedido[],
+    /** Congela las lecturas: contesta como el cache del service worker, con su fecha vieja. */
+    cache: null as null | { fecha: Date; series: ProgramSet[] },
+    series: [serie(1, BANCA, 1), serie(2, BANCA, 2), serie(3, BANCA, 3), serie(4, REMO, 1)],
+    congelarLecturas() {
+      s.cache = { fecha: new Date(), series: structuredClone(s.series) };
+    },
+  };
+
+  const ejercicio = (id: number, series: ProgramSet[]) => ({
+    id,
+    day_id: 2,
+    week_id: 1,
+    exercise_id: id === BANCA ? 1 : 2,
+    nombre_libre: null,
+    nombre: id === BANCA ? "Banca" : "Remo",
+    seccion: id === BANCA ? "main" : "accesorio",
+    reps_text: "3×5",
+    carga_text: "100 kg",
+    rpe_text: "8",
+    notas: null,
+    orden: id,
+    rastrea_e1rm: 1,
+    dia: 1,
+    tipo: null,
+    sets: series.filter((x) => x.program_exercise_id === id),
+  });
+  const avance = (series: ProgramSet[]) => {
+    const hechas = series.filter((x) => x.hecha);
+    return {
+      n_series: series.length,
+      n_series_hechas: hechas.length,
+      series_hechas_ids: hechas.map((x) => x.id),
+    };
+  };
+  const dia = () => ({
+    id: 2, week_id: 1, dia: 1, tipo: null, titulo: "Empuje", warmup: null, notas: null,
+    notas_atleta: null, fecha: null, hora_inicio: null, hora_fin: null, orden: 0,
+  });
+
+  function leer(ruta: string, series: ProgramSet[]): unknown {
+    const semana = {
+      id: 1, semana: 1, nombre: null, bloque: null, notas: null, fecha_creada: "2026-12-01",
+      activa: 1, mesociclo_id: null,
+    };
+    if (ruta === "/api/program/weeks") return [semana];
+    if (ruta === "/api/mesociclos") return [];
+    if (ruta === "/api/auth/status") return { authenticated: true, password_configured: true };
+    if (ruta === "/api/program/weeks/1") {
+      return { ...semana, days: [{ ...dia(), n_ejercicios: 2, nombre_ejercicios: "Banca", ...avance(series) }] };
+    }
+    if (ruta === "/api/program/days/2") {
+      return {
+        ...dia(), semana: 1, nombre_semana: null,
+        exercises: [BANCA, REMO].map((id) => {
+          const { sets, ...e } = ejercicio(id, series);
+          return { ...e, ...avance(sets) };
+        }),
+      };
+    }
+    const id = Number(ruta.match(/^\/api\/program\/exercises\/(\d+)$/)?.[1]);
+    return id === BANCA || id === REMO ? ejercicio(id, series) : null;
+  }
+
+  const json = (dato: unknown, status = 200, fecha = new Date()) =>
+    new Response(JSON.stringify(dato), {
+      status,
+      headers: { "Content-Type": "application/json", Date: fecha.toUTCString() },
+    });
+
+  function guardar(set_id: number, body: Pedido["body"]): Response {
+    const fila = s.series.find((x) => x.id === set_id)!;
+    const { cargada_en: _, ...valores } = body;
+    Object.assign(fila, valores);
+    fila.hecha = fila.real_peso != null && fila.real_reps != null ? 1 : 0;
+    // No es la cuenta real (la hace el server): alcanza con un número reconocible.
+    const con = fila.hecha && fila.real_rpe != null;
+    fila.e1rm = con ? fila.real_peso! + 23.5 : null;
+    fila.e1rm_confianza = con ? "alta" : null;
+    return json(fila);
+  }
+
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, opciones: RequestInit = {}): Promise<Response> => {
+      const ruta = String(url);
+      const set_id = Number(ruta.match(/^\/api\/program\/sets\/(\d+)$/)?.[1]);
+
+      if (opciones.method === "PATCH" && set_id) {
+        const respuesta = s.conexion ? s.respuestas.get(set_id) ?? "ok" : "sin-red";
+        const body = JSON.parse(String(opciones.body)) as Pedido["body"];
+        s.pedidos.push({ set_id, body });
+        if (respuesta === "sin-red") throw new TypeError("Failed to fetch");
+        if (respuesta === "portal") return new Response("<html>Aceptá los términos</html>");
+        if (respuesta === "cuelga") {
+          return new Promise((_, rechazar) =>
+            opciones.signal?.addEventListener("abort", () => rechazar(new DOMException("", "AbortError")))
+          );
+        }
+        if (respuesta === "ok") return guardar(set_id, body);
+        return respuesta.error
+          ? json({ error: respuesta.error }, respuesta.status)
+          : new Response("<html></html>", { status: respuesta.status });
+      }
+
+      if (ruta === "/api/health") {
+        if (!s.conexion) throw new TypeError("Failed to fetch");
+        return json({ ok: true });
+      }
+      // Sin conexión, las lecturas salen del cache del service worker si lo hay.
+      if (!s.conexion && !s.cache) throw new TypeError("Failed to fetch");
+      const dato = leer(ruta, s.cache?.series ?? s.series);
+      return dato === null ? json({ error: "no encontrado" }, 404) : json(dato, 200, s.cache?.fecha);
+    })
+  );
+  return s;
+}
+
+export type Servidor = ReturnType<typeof crearServidor>;

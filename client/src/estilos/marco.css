@@ -108,7 +108,11 @@
 .franja span { flex: 1; }
 .franja button { min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .franja :focus-visible { outline-color: currentColor; }
-.franja--sin-conexion { background: #8c1d18; color: #fff; }
+.franjas { position: sticky; top: 0; z-index: 25; }
+.franjas:has(.franja) { padding-top: env(safe-area-inset-top); background: var(--tarima); }
+.franjas .franja { position: static; padding-top: 4px; }
+.franjas .franja + .franja { border-top: 1px solid rgb(255 255 255 / 0.25); }
+.franja--sin-conexion, .franja--mal { background: #8c1d18; color: #fff; }
 .franja--sin-conexion::before { content: ""; flex: none; width: 9px; height: 9px; border-radius: 50%; background: #ffb4ab; animation: late 1.4s infinite; }
 @keyframes franja-baja { from { transform: translateY(-100%); } }
 @keyframes late { 50% { opacity: 0.3; } }
