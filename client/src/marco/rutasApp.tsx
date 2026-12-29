@@ -13,10 +13,10 @@ import { Login } from "../pages/Login";
 import { Nutricion } from "../pages/Nutricion";
 import { ProgramIndexRedirect, Programs } from "../pages/Programs";
 import { DayView } from "../pages/program/DayView";
-import { ExerciseView } from "../pages/program/ExerciseView";
 import { WeekView } from "../pages/program/WeekView";
+import { Ejercicio } from "../pantallas/ejercicio/Ejercicio";
 import { VersionNueva } from "./Avisos";
-import { Marco } from "./Marco";
+import { Marco, type PedidoAlMarco } from "./Marco";
 import { RequiereSesion } from "./RequiereSesion";
 import { rutas, traducirRuta } from "./rutas";
 import { anotarPosicion } from "./transicion";
@@ -119,10 +119,14 @@ export const crearRouter = () =>
                     { index: true, element: <ProgramIndexRedirect /> },
                     { path: "semanas/:weekId", element: <WeekView /> },
                     { path: "dias/:dayId", element: <DayView /> },
-                    { path: "dias/:dayId/ejercicios/:exerciseId", element: <ExerciseView /> },
                   ],
                 },
               ],
+            },
+            {
+              path: "/programa/dias/:dayId/ejercicios/:exerciseId",
+              element: <Ejercicio />,
+              handle: { sinAbajo: true } satisfies PedidoAlMarco,
             },
             { path: "*", element: <NoEncontrada /> },
           ],

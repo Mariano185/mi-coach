@@ -1,0 +1,76 @@
+/* Pantalla de ejercicio: a la izquierda (arriba en el teléfono) la serie que se está cargando,
+   sobre la tarima; al lado, el registro. */
+
+.serie__tarima { padding: calc(12px + env(safe-area-inset-top)) 18px 20px; }
+.franjas:has(.franja) + main .serie__tarima { padding-top: 12px; }
+.serie__cabecera { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 14px; color: var(--tenue); }
+.serie__cabecera .redondo { color: var(--texto); }
+.serie__cabecera p { flex: 1; min-width: 0; }
+.serie__titulo { margin-bottom: 22px; }
+.serie__titulo h1 { font-size: 24px; }
+.serie__titulo h1:focus { outline: 0; }
+.serie__titulo p { margin-top: 5px; color: var(--tenue); }
+.serie__elegir { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 14px 0 6px; }
+.serie__elegir [aria-pressed="true"] i { outline: 2px solid var(--luz); outline-offset: 3px; }
+
+/* data-vuelta alterna en cada serie: dos nombres para que la misma animación vuelva a correr. */
+.serie__dos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; animation: llega-a 0.4s var(--sale); }
+.serie__dos[data-vuelta="1"] { animation-name: llega-b; }
+@keyframes llega-a { from { opacity: 0; transform: translateX(28px); } }
+@keyframes llega-b { from { opacity: 0; transform: translateX(28px); } }
+.serie__dos .paso { box-shadow: inset 0 0 0 1.5px var(--luz); transition: box-shadow 0.3s; }
+.serie__dos .paso--vacio { box-shadow: inset 0 0 0 1.5px transparent; }
+.serie__dos .paso--mal { box-shadow: inset 0 0 0 1.5px var(--mal); }
+
+.serie__pie { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; margin-top: 8px; font-size: 14px; color: var(--tenue); }
+.serie__pie b { color: var(--texto); }
+.serie__pie .chato { flex: none; margin-right: -8px; }
+
+.sigue {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 54px;
+  margin-top: 6px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  background: var(--sup2);
+  color: var(--tenue);
+  transition: background 0.15s;
+  animation: llega-a 0.4s var(--sale);
+}
+.sigue b { flex: 1; min-width: 0; color: var(--texto); }
+.sigue:hover { background: var(--sup3); }
+
+.serie__lado { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; padding: 18px 18px calc(40px + env(safe-area-inset-bottom)); }
+
+/* ---------- Tabla de series ---------- */
+.series { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.series th { padding: 0 8px 8px 0; text-align: left; font-size: 13px; font-weight: 560; color: var(--apagado); }
+.series tbody tr { cursor: pointer; }
+.series td { padding: 9px 8px 9px 0; border-top: 1px solid var(--linea); color: var(--tenue); transition: background 0.2s; }
+.series td b { color: var(--texto); }
+.series td span:not(.e1rm) { color: var(--apagado); }
+.series :is(td, th):last-child { padding-right: 0; text-align: right; }
+.series .luz { margin: -6px 0; }
+.series .elegida td { background: var(--sup2); }
+.series .elegida td:first-child { border-radius: 8px 0 0 8px; }
+.series .elegida td:last-child { border-radius: 0 8px 8px 0; padding-right: 8px; }
+
+/* ---------- Otros ejercicios del día ---------- */
+.vecinos { display: grid; gap: 2px; border-radius: 14px; overflow: hidden; }
+.vecinos a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 50px; padding: 8px 16px; font-size: 14px; background: var(--sup); color: var(--tenue); transition: background 0.15s; }
+.vecinos a:hover { background: var(--sup2); }
+.vecinos a:focus-visible { outline-offset: -3px; }
+.vecinos [aria-current] { color: var(--texto); font-weight: 660; }
+
+@media (min-width: 900px) {
+  .serie { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 420px); min-height: 100dvh; }
+  .serie__tarima { display: flex; flex-direction: column; padding: 26px 40px 34px; }
+  .serie__tarima > * { width: 100%; max-width: 640px; margin-inline: auto; }
+  .serie__titulo { margin-bottom: 40px; }
+  .serie__titulo h1 { font-size: 34px; }
+  .serie__elegir { margin-top: 24px; }
+  .serie__dos { margin-top: 18px; }
+  .serie__lado { padding: 26px 26px 40px; }
+}

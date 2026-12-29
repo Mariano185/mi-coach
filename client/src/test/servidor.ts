@@ -1,7 +1,7 @@
 // Server simulado en el borde HTTP: reemplaza a fetch y nada más. Tiene un día con dos
 // ejercicios y guarda las series como el real, para que releer devuelva lo guardado.
 import { vi } from "vitest";
-import type { ProgramSet } from "../types";
+import type { ProgramExerciseDetail, ProgramSet } from "../types";
 
 /** Qué contesta al guardar una serie. */
 export type Respuesta =
@@ -53,6 +53,8 @@ export function crearServidor() {
     /** Congela las lecturas: contesta como el cache del service worker, con su fecha vieja. */
     cache: null as null | { fecha: Date; series: ProgramSet[] },
     series: [serie(1, BANCA, 1), serie(2, BANCA, 2), serie(3, BANCA, 3), serie(4, REMO, 1)],
+    /** Para que el coach pida otra cosa: pisa los textos de los dos ejercicios. */
+    textos: {} as Partial<Pick<ProgramExerciseDetail, "reps_text" | "carga_text" | "rpe_text" | "notas">>,
     congelarLecturas() {
       s.cache = { fecha: new Date(), series: structuredClone(s.series) };
     },
@@ -70,6 +72,7 @@ export function crearServidor() {
     carga_text: "100 kg",
     rpe_text: "8",
     notas: null,
+    ...s.textos,
     orden: id,
     rastrea_e1rm: 1,
     dia: 1,
