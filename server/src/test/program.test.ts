@@ -204,6 +204,94 @@ describe("PATCH /api/program/sets/:id", () => {
     });
   });
 
+  // ADR 0004: el teléfono manda cuándo se cargó la serie, porque puede enviarla más tarde.
+  describe("momento de carga (cargada_en)", () => {
+    const dia = (dayId: number) =>
+      db.prepare("SELECT fecha, hora_inicio, hora_fin FROM program_days WHERE id = ?").get(dayId);
+    const cargar = (setId: number, body: object) =>
+      request(app).patch(`/api/program/sets/${setId}`).set(AUTH).send(body);
+
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["Date"] });
+      vi.setSystemTime(new Date("2026-12-10T12:00:00Z")); // 09:00 en Argentina
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("una serie enviada al día siguiente conserva la fecha y las horas en que se cargó", async () => {
+      const { dayId, setIds } = seedWeekWithDay(db);
+
+      await cargar(setIds[0], { real_peso: 95, real_reps: 5, cargada_en: "2026-12-09T21:10:00.000Z" });
+      await cargar(setIds[1], { real_peso: 95, real_reps: 5, cargada_en: "2026-12-09T22:25:30.500Z" });
+
+      expect(dia(dayId)).toEqual({ fecha: "2026-12-09", hora_inicio: "18:10:00", hora_fin: "19:25:30" });
+    });
+
+    it("la fecha es la de la zona del atleta: 01:30 UTC todavía es el día anterior", async () => {
+      const { dayId, setIds } = seedWeekWithDay(db);
+      await cargar(setIds[0], { real_peso: 95, real_reps: 5, cargada_en: "2026-12-09T01:30:00Z" });
+      expect(dia(dayId)).toEqual({ fecha: "2026-12-08", hora_inicio: "22:30:00", hora_fin: "22:30:00" });
+    });
+
+    it("el mismo instante escrito con otra zona da la misma fecha y hora", async () => {
+      const { dayId, setIds } = seedWeekWithDay(db);
+      await cargar(setIds[0], { real_peso: 95, real_reps: 5, cargada_en: "2026-12-09T03:30:00+02:00" });
+      expect(dia(dayId)).toEqual({ fecha: "2026-12-08", hora_inicio: "22:30:00", hora_fin: "22:30:00" });
+    });
+
+    it("una sesión que cruza la medianoche queda en la fecha en que empezó y no corre la hora_fin", async () => {
+      const { dayId, setIds } = seedWeekWithDay(db);
+      await cargar(setIds[0], { real_peso: 95, real_reps: 5, cargada_en: "2026-12-09T02:50:00Z" }); // 23:50 del 8
+      await cargar(setIds[1], { real_peso: 95, real_reps: 5, cargada_en: "2026-12-09T03:10:00Z" }); // 00:10 del 9
+      expect(dia(dayId)).toEqual({ fecha: "2026-12-08", hora_inicio: "23:50:00", hora_fin: "23:50:00" });
+    });
+
+    it("un instante futuro se trata como ahora", async () => {
+      const { dayId, setIds } = seedWeekWithDay(db);
+      const res = await cargar(setIds[0], { real_peso: 95, real_reps: 5, cargada_en: "2027-01-05T15:00:00Z" });
+      expect(res.status).toBe(200);
+      expect(dia(dayId)).toEqual({ fecha: "2026-12-10", hora_inicio: "09:00:00", hora_fin: "09:00:00" });
+    });
+
+    it("sin el dato (o en null) usa el reloj del server, como siempre", async () => {
+      const { dayId, setIds } = seedWeekWithDay(db);
+      await cargar(setIds[0], { real_peso: 95, real_reps: 5 });
+      vi.setSystemTime(new Date("2026-12-10T13:00:00Z"));
+      await cargar(setIds[1], { real_peso: 95, real_reps: 5, cargada_en: null });
+      expect(dia(dayId)).toEqual({ fecha: "2026-12-10", hora_inicio: "09:00:00", hora_fin: "10:00:00" });
+    });
+
+    it.each([
+      "ayer",
+      "",
+      "2026-12-09",
+      "2026-12-09T21:10:00", // sin zona: no se sabe qué instante es
+      "2026-02-30T21:10:00Z",
+      "2026-12-09T25:10:00Z",
+      1765314600000,
+      {},
+    ])("rechaza un instante mal formado (%j) y no guarda la serie", async (cargada_en) => {
+      const { dayId, setIds } = seedWeekWithDay(db);
+      const res = await cargar(setIds[0], { real_peso: 95, real_reps: 5, cargada_en });
+      expect(res.status).toBe(400);
+      expect(res.body.error).toMatch(/cargada_en/);
+      expect(db.prepare("SELECT real_peso, hecha FROM program_sets WHERE id = ?").get(setIds[0])).toEqual({
+        real_peso: null,
+        hecha: 0,
+      });
+      expect(dia(dayId)).toEqual({ fecha: null, hora_inicio: null, hora_fin: null });
+    });
+
+    it("reenviar una serie que ya había llegado no cambia nada", async () => {
+      const { dayId, setIds } = seedWeekWithDay(db);
+      await cargar(setIds[0], { real_peso: 95, real_reps: 5, cargada_en: "2026-12-10T10:00:00Z" });
+      await cargar(setIds[1], { real_peso: 95, real_reps: 5, cargada_en: "2026-12-10T11:00:00Z" });
+      await cargar(setIds[0], { real_peso: 95, real_reps: 5, cargada_en: "2026-12-10T10:00:00Z" });
+      expect(dia(dayId)).toEqual({ fecha: "2026-12-10", hora_inicio: "07:00:00", hora_fin: "08:00:00" });
+    });
+  });
+
   it("no pisa una fecha ya existente (COALESCE es idempotente)", async () => {
     const { dayId, setIds } = seedWeekWithDay(db);
     db.prepare("UPDATE program_days SET fecha = '2020-01-01' WHERE id = ?").run(dayId);

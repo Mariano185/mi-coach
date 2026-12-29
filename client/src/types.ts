@@ -356,6 +356,7 @@ export interface UpdateProgramSetInput {
   real_rpe?: number | null;
   hecha?: boolean;
   notas?: string | null;
+  cargada_en?: string | null; // ISO 8601 con zona: cuándo se cargó, si se envía más tarde (ADR 0004)
 }
 
 export interface BasicE1rm {

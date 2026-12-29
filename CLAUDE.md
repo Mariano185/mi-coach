@@ -123,6 +123,8 @@ Tabla completa de endpoints en el `README.md` (raíz). Resumen de lo no obvio:
   "Ahora" sale de `ahoraLocal()` (`server/src/reloj.ts`): fecha/hora en la zona del atleta
   (`TZ`, default `America/Argentina/Buenos_Aires`) vía `Intl`, **no** la zona del host; lee
   `new Date()`, así que se fija en tests con fake timers (vitest corre con `TZ` de Argentina).
+  Con `cargada_en` (opcional, ISO 8601 con zona) el "ahora" es ese instante: lo manda el
+  teléfono porque puede enviar la serie más tarde (ADR 0004). Futuro = ahora; mal formado = `400`.
   Esto **reemplaza** al viejo botón "Registrar día": no existe más `POST /days/:id/complete`.
 - **`PATCH /program/sets/:id/target`** — el coach corrige la prescripción (`target_*`) sin tocar lo real.
 - **`GET /coach/analisis?dias=42`** — todo lo que el coach necesita en un JSON: e1RM, progresión,

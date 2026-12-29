@@ -119,7 +119,11 @@ Usá `?dias=56` si querés más historial. El JSON incluye:
   serie todavía no esté completa; abrir el día para mirarlo no lo fecha — no hay paso manual de "registrar" (ese
   concepto ya no existe). La `hora_fin` también se completa sola: es la hora de la última serie
   completada ese mismo día (si el atleta carga series de un día viejo, no se toca), así que
-  `duracion_min` ≈ primera → última serie, sin contar el warmup previo. **Usalo
+  `duracion_min` ≈ primera → última serie, sin contar el warmup previo. Si entrenó sin
+  señal, las series llegan más tarde pero con el momento en que las cargó: fecha y horas son las del
+  entrenamiento, no las del envío. Hasta que el atleta vuelve a abrir la app con conexión no las vas
+  a ver, así que un día que falta o quedó a medias puede ser eso: preguntale antes de concluir que no
+  entrenó. **Usalo
   para analizar frecuencia real:** días consecutivos sin descanso, sesiones muy largas, horarios
   irregulares → todas señales de fatiga o adherencia. Ej: 3+ días seguidos o duraciones que se
   alargan progresivamente sugieren bajar volumen o intercalar descanso.

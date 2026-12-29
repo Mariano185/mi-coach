@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db } from "../db.js";
 import { hoyLocal } from "../calendario.js";
 import { ahoraLocal } from "../reloj.js";
+import { momentoDeCarga } from "../validacion/momento.js";
 import { validarObjetivo } from "../validacion/objetivo-nutricional.js";
 import type {
   NewProgramWeekInput,
@@ -491,6 +492,8 @@ programRouter.delete("/weeks/:id", (req, res) => {
 // ---------- SERIES ----------
 
 // PATCH /api/program/sets/:id — completar/editar valores reales de una serie.
+// `cargada_en` (opcional, ISO 8601 con zona) es el momento en que se cargó, si se envía más
+// tarde: fecha y horas del día salen de ahí en vez de "ahora" (ADR 0004).
 programRouter.patch("/sets/:id", (req, res) => {
   const id = Number(req.params.id);
   if (!Number.isInteger(id)) return res.status(400).json({ error: "id inválido" });
@@ -512,6 +515,17 @@ programRouter.patch("/sets/:id", (req, res) => {
     if (v !== undefined && v !== null && (!Number.isFinite(v) || v < 0)) {
       return res.status(400).json({ error: `${k} inválido` });
     }
+  }
+
+  let momento = new Date();
+  if (body.cargada_en != null) {
+    const cargada = momentoDeCarga(body.cargada_en, momento);
+    if (!cargada) {
+      return res
+        .status(400)
+        .json({ error: "cargada_en inválido: tiene que ser un instante ISO 8601 con zona" });
+    }
+    momento = cargada;
   }
 
   const next = {
@@ -546,7 +560,7 @@ programRouter.patch("/sets/:id", (req, res) => {
     // (En un UPDATE, `fecha` en el CASE es el valor previo de la fila, de ahí el COALESCE.)
     const tieneValorReal = next.real_peso != null || next.real_reps != null || next.real_rpe != null;
     if (tieneValorReal || next.hecha === 1) {
-      const ahora = ahoraLocal();
+      const cargada = ahoraLocal(momento);
       db.prepare(
         `UPDATE program_days
             SET fecha = COALESCE(fecha, @hoy),
@@ -555,8 +569,8 @@ programRouter.patch("/sets/:id", (req, res) => {
                                 THEN @hora ELSE hora_fin END
           WHERE id = (SELECT pe.day_id FROM program_exercises pe WHERE pe.id = @peId)`
       ).run({
-        hoy: ahora.fecha,
-        hora: ahora.hora,
+        hoy: cargada.fecha,
+        hora: cargada.hora,
         recienHecha: next.hecha === 1 && set.hecha !== 1 ? 1 : 0,
         peId: set.program_exercise_id,
       });
