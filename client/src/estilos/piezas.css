@@ -91,7 +91,7 @@
   touch-action: none;
 }
 .hoja__cabecera::before { content: ""; position: absolute; left: 50%; top: 8px; width: 40px; height: 4px; margin-left: -20px; border-radius: 9px; background: var(--sup3); }
-.hoja__cuerpo { display: grid; gap: 16px; align-content: start; padding: 6px 20px calc(22px + env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; }
+.hoja__cuerpo { display: grid; grid-auto-rows: max-content; gap: 16px; align-content: start; padding: 6px 20px calc(22px + env(safe-area-inset-bottom)); overflow: hidden auto; overscroll-behavior: contain; }
 .hoja__cuerpo:has(+ .hoja__pie) { padding-bottom: 22px; }
 .falla { font-size: 14px; line-height: 1.4; color: var(--alerta); }
 .hoja__pie { display: grid; gap: 8px; padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); border-top: 1px solid var(--linea); }
@@ -240,3 +240,21 @@ html:has(.hoja[open]) { overflow: hidden; }
 .tabla { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
 .tabla th { position: sticky; top: 0; padding: 6px 8px 6px 0; background: var(--sup); font-size: 13px; font-weight: 560; text-align: left; color: var(--tenue); }
 .tabla td { padding: 9px 8px 9px 0; border-top: 1px solid var(--linea); }
+
+/* ---------- Línea en el tiempo ---------- */
+.linea__detalle { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; column-gap: 12px; margin-bottom: 4px; font-size: 14px; color: var(--tenue); font-variant-numeric: tabular-nums; }
+.linea__detalle b { grid-row: span 2; align-self: center; font-size: 24px; font-weight: 760; font-stretch: 112%; color: var(--texto); }
+.linea svg { display: block; overflow: visible; touch-action: pan-y; cursor: crosshair; user-select: none; -webkit-user-select: none; }
+.linea svg:focus:not(:focus-visible) { outline: 0; }
+.linea text { font-size: 12px; fill: var(--tenue); font-variant-numeric: tabular-nums; }
+.linea__grilla { stroke: var(--linea); }
+.linea__cursor { stroke: var(--apagado); stroke-dasharray: 3 3; }
+.linea__marca circle { fill: var(--sup); stroke-width: 2.5; }
+.linea .linea__marca text { font-weight: 680; fill: var(--texto); paint-order: stroke; stroke: var(--sup); stroke-width: 4px; }
+.linea__punto { stroke: var(--sup); stroke-width: 2; }
+.linea__trazo { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; animation: traza 1s var(--sale); }
+@keyframes traza { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* ---------- Historial de un básico ---------- */
+.hoja .datos > div { background: var(--sup2); }
+.historial__mejor { margin-left: 8px; font-size: 12px; font-weight: 640; color: var(--tenue); }

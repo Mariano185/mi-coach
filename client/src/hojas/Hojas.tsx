@@ -1,4 +1,5 @@
 import { HojaAjustes } from "./HojaAjustes";
+import { HojaBasico } from "./HojaBasico";
 import { HojaTrac } from "./HojaTrac";
 import { useHoja } from "./useHoja";
 
@@ -10,6 +11,8 @@ export function Hojas() {
       return <HojaAjustes onCerrar={cerrar} />;
     case "trac":
       return <HojaTrac key={hoja.valor} fecha={hoja.valor} onCerrar={cerrar} />;
+    case "basico":
+      return <HojaBasico key={hoja.valor} id={Number(hoja.valor ?? NaN)} onCerrar={cerrar} />;
     default:
       return null;
   }

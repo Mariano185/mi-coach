@@ -24,7 +24,8 @@ export const swrKeys = {
   programResumen: (id: number) => `/api/program/days/${id}/resumen`,
   programExercise: (id: number) => `/api/program/exercises/${id}`,
   // Un año: "la última vez" de un ejercicio que se dejó de hacer puede estar lejos.
-  progresion: (exercise_id: number) => `/api/coach/progresion/${exercise_id}?dias=365`,
+  // Diez años: el mejor histórico puede ser viejo.
+  progresion: (exercise_id: number) => `/api/coach/progresion/${exercise_id}?dias=3650`,
   stats: () => "/api/stats",
   exercises: () => "/api/exercises",
   trac: (fecha: string) => `/api/trac?fecha=${fecha}`,
