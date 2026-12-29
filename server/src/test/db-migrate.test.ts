@@ -32,6 +32,39 @@ describe("initDb() — migración idempotente", () => {
     expect(cols.some((c) => c.name === "rastrea_e1rm")).toBe(true);
   });
 
+  it("una DB sin barra_kg la suma y la llena sola: 20 en barra recta, vacío en el resto (issue #46)", async () => {
+    const { db, initDb } = await import("../db.js");
+    initDb();
+    // Como estaba la DB desplegada, con un ejercicio propio que no está en el catálogo.
+    db.exec("ALTER TABLE exercises DROP COLUMN barra_kg");
+    db.prepare("INSERT INTO exercises (nombre, categoria, implemento) VALUES ('Remo propio', 'Espalda', 'barra')").run();
+
+    expect(() => initDb()).not.toThrow();
+    expect(() => initDb()).not.toThrow();
+
+    const barra = (nombre: string) =>
+      (db.prepare("SELECT barra_kg FROM exercises WHERE nombre = ?").get(nombre) as { barra_kg: number | null }).barra_kg;
+    for (const recta of ["Mid/High Bar Back Squat", "Flat Bench Press (barra)", "Conventional Deadlift", "Remo con barra"]) {
+      expect([recta, barra(recta)]).toEqual([recta, 20]);
+    }
+    for (const otra of [
+      "Curl con barra W (EZ)",
+      "Curl predicador con barra W",
+      "Press francés con barra W (banco plano)",
+      "Peso muerto con trap bar",
+      "Meadows Row",
+      "Squat (Smith)",
+      "Remo propio",
+    ]) {
+      expect([otra, barra(otra)]).toEqual([otra, null]);
+    }
+    const conBarra = db
+      .prepare("SELECT DISTINCT implemento FROM exercises WHERE barra_kg IS NOT NULL")
+      .all() as Array<{ implemento: string }>;
+    expect(conBarra).toEqual([{ implemento: "barra" }]);
+    db.prepare("DELETE FROM exercises WHERE nombre = 'Remo propio'").run();
+  });
+
   it("crea ingesta_diaria (una fila por fecha, cuatro valores obligatorios ≥ 0) y es idempotente (issue #22)", async () => {
     const { db, initDb } = await import("../db.js");
     expect(() => initDb()).not.toThrow();

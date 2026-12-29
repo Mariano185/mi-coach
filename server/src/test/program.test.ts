@@ -460,6 +460,21 @@ describe("GET /api/program/weeks/:id", () => {
     expect(ejercicio.body.week_id).toBe(weekId);
   });
 
+  it("el ejercicio trae su implemento y el peso de la barra; uno de nombre libre, vacíos", async () => {
+    const { dayId, exId } = seedWeekWithDay(db);
+    db.prepare(
+      "UPDATE exercises SET implemento = 'barra', barra_kg = 20 WHERE id = (SELECT exercise_id FROM program_exercises WHERE id = ?)"
+    ).run(exId);
+    const res = await request(app).get(`/api/program/exercises/${exId}`).set(AUTH);
+    expect(res.body).toMatchObject({ implemento: "barra", barra_kg: 20 });
+
+    const libre = db
+      .prepare("INSERT INTO program_exercises (day_id, nombre_libre, seccion, orden) VALUES (?, 'Plancha', 'core', 9)")
+      .run(dayId).lastInsertRowid;
+    const resLibre = await request(app).get(`/api/program/exercises/${libre}`).set(AUTH);
+    expect(resLibre.body).toMatchObject({ implemento: null, barra_kg: null });
+  });
+
   it("devuelve 404 para semana inexistente", async () => {
     const res = await request(app).get("/api/program/weeks/99999").set(AUTH);
     expect(res.status).toBe(404);

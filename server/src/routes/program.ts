@@ -267,14 +267,14 @@ programRouter.get("/exercises/:id", (req, res) => {
   const ex = db
     .prepare(
       `SELECT pe.*, ${EX_NAME_SQL} AS nombre, COALESCE(e.rastrea_e1rm,0) AS rastrea_e1rm,
-              pd.dia, pd.tipo, pd.week_id
+              e.implemento, e.barra_kg, pd.dia, pd.tipo, pd.week_id
        FROM program_exercises pe
        LEFT JOIN exercises e ON e.id = pe.exercise_id
        JOIN program_days pd ON pd.id = pe.day_id
        WHERE pe.id = ?`
     )
     .get(id) as
-    | (ProgramExercise & { nombre: string; rastrea_e1rm: 0 | 1; dia: number; tipo: string | null; week_id: number })
+    | (ProgramExercise & Omit<ProgramExerciseDetail, "sets">)
     | undefined;
   if (!ex) return res.status(404).json({ error: "ejercicio no encontrado" });
 
@@ -291,6 +291,8 @@ programRouter.get("/exercises/:id", (req, res) => {
     dia: ex.dia,
     week_id: ex.week_id,
     tipo: ex.tipo,
+    implemento: ex.implemento,
+    barra_kg: ex.barra_kg,
     sets: sets as ProgramExerciseDetail["sets"],
   };
   res.json(detail);

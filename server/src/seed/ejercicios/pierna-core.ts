@@ -22,6 +22,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     categoria: "Básico",
     patron: "sentadilla",
     implemento: "barra",
+    barra_kg: 20,
     postura: "barra alta/media en la espalda",
     mecanica: "compuesto",
     fuerza: "empuje",
@@ -62,6 +63,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     proposito:
       "Fuerza en el fondo. Elimina el rebote del tejido elástico y obliga a arrancar desde parado en la posición más desventajosa.",
     implemento: "barra",
+    barra_kg: 20,
     mecanica: "compuesto",
     fuerza: "empuje",
     sesgo_longitud: "alargado",
@@ -92,6 +94,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     proposito:
       "Control excéntrico e hipertrofia con menos carga absoluta. Útil para reforzar técnica en la bajada cuando el patrón se desarma.",
     implemento: "barra",
+    barra_kg: 20,
     mecanica: "compuesto",
     fuerza: "empuje",
     sesgo_longitud: "alargado",
@@ -121,6 +124,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     transferencia: 0.92,
     proposito: "Tempo prescrito con pausa breve: control de la bajada sin perder del todo la velocidad de subida.",
     implemento: "barra",
+    barra_kg: 20,
     mecanica: "compuesto",
     fuerza: "empuje",
     sesgo_longitud: "alargado",
@@ -149,6 +153,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     proposito:
       "Combina control en la bajada con intención máxima en la subida: técnica y producción de fuerza en la misma serie.",
     implemento: "barra",
+    barra_kg: 20,
     mecanica: "compuesto",
     fuerza: "empuje",
     sesgo_longitud: "alargado",
@@ -177,6 +182,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     proposito:
       "Barra al frente: torso más vertical y más demanda de cuádriceps y de erector torácico, con menos carga absoluta.",
     implemento: "barra",
+    barra_kg: 20,
     postura: "barra frontal",
     mecanica: "compuesto",
     fuerza: "empuje",
@@ -457,6 +463,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     proposito:
       "Búlgara con la carga en la espalda en vez de en las manos: el agarre deja de ser el limitante, así que se puede progresar a cargas que con mancuernas no se sostienen.",
     implemento: "barra",
+    barra_kg: 20,
     postura: "pie trasero elevado",
     unilateral: true,
     mecanica: "compuesto",
@@ -540,6 +547,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     categoria: "Básico",
     patron: "bisagra-cadera",
     implemento: "barra",
+    barra_kg: 20,
     postura: "convencional",
     mecanica: "compuesto",
     fuerza: "traccion",
@@ -613,6 +621,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     proposito:
       "ROM extendido: de pie sobre una plataforma, el despegue arranca más abajo. Se elige cuando el punto débil está en el suelo.",
     implemento: "barra",
+    barra_kg: 20,
     mecanica: "compuesto",
     fuerza: "traccion",
     sesgo_longitud: "alargado",
@@ -643,6 +652,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     proposito:
       "ROM parcial desde la rodilla: aísla el bloqueo y permite sobrecargar. Se elige cuando el fallo es arriba, no en el despegue.",
     implemento: "barra",
+    barra_kg: 20,
     mecanica: "compuesto",
     fuerza: "traccion",
     sesgo_longitud: "acortado",
@@ -671,6 +681,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     proposito:
       "Pausa en el punto de transición: refuerza la posición justo donde la barra suele alejarse del cuerpo y se pierde la espalda.",
     implemento: "barra",
+    barra_kg: 20,
     mecanica: "compuesto",
     fuerza: "traccion",
     sesgo_longitud: "alargado",
@@ -698,6 +709,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     proposito:
       "Bajada controlada: más tiempo bajo tensión para isquios y erector, con menos carga. Ojo que el excéntrico cargado en bisagra genera bastante daño muscular.",
     implemento: "barra",
+    barra_kg: 20,
     mecanica: "compuesto",
     fuerza: "traccion",
     sesgo_longitud: "alargado",
@@ -725,6 +737,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     proposito:
       "Base ancha: torso más vertical, menos brazo de palanca lumbar y más participación de aductores y cuádriceps.",
     implemento: "barra",
+    barra_kg: 20,
     postura: "sumo (base ancha)",
     mecanica: "compuesto",
     fuerza: "traccion",
@@ -751,6 +764,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     categoria: "Piernas",
     patron: "bisagra-cadera",
     implemento: "barra",
+    barra_kg: 20,
     mecanica: "compuesto",
     fuerza: "traccion",
     sesgo_longitud: "alargado",
@@ -802,6 +816,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     categoria: "Piernas",
     patron: "bisagra-cadera",
     implemento: "barra",
+    barra_kg: 20,
     postura: "barra en la espalda",
     mecanica: "compuesto",
     fuerza: "traccion",
@@ -863,6 +878,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     proposito:
       "Rodilla casi bloqueada durante todo el recorrido: los isquios llegan a más elongación que en el RDL, donde la ligera flexión de rodilla los descarga. Se elige para maximizar tensión en posición alargada.",
     implemento: "barra",
+    barra_kg: 20,
     mecanica: "compuesto",
     fuerza: "traccion",
     sesgo_longitud: "alargado",
@@ -924,6 +940,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     proposito:
       "Misma bisagra unilateral que con mancuerna pero con barra: permite progresar a cargas mayores una vez que el control ya no es el limitante.",
     implemento: "barra",
+    barra_kg: 20,
     unilateral: true,
     mecanica: "compuesto",
     fuerza: "traccion",
@@ -979,6 +996,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     transferencia: 0.9,
     proposito: "Hip thrust libre: mismo patrón sin la guía del Smith, algo más de demanda de estabilización.",
     implemento: "barra",
+    barra_kg: 20,
     mecanica: "compuesto",
     fuerza: "empuje",
     sesgo_longitud: "acortado",
@@ -1625,6 +1643,7 @@ export const PIERNA_CORE: SeedEjercicio[] = [
     proposito:
       "Estímulo de extensión de cadera sin banco ni setup: recorrido más corto y menor carga, útil como accesorio de bajo costo o para acumular volumen al final de la sesión.",
     implemento: "barra",
+    barra_kg: 20,
     mecanica: "compuesto",
     fuerza: "empuje",
     sesgo_longitud: "acortado",

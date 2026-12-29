@@ -121,6 +121,25 @@ describe("POST /api/exercises — camino feliz", () => {
   });
 });
 
+describe("barra_kg: el peso de la barra vacía", () => {
+  it("es opcional: sin informarlo queda vacío, y se puede poner, dejar y sacar", async () => {
+    const alta = await request(app).post("/api/exercises").set(AUTH).send(ejercicioBase({ implemento: "barra" }));
+    expect(alta.status).toBe(201);
+    expect(alta.body.barra_kg).toBeNull();
+
+    const editar = (body: object) => request(app).patch(`/api/exercises/${alta.body.id}`).set(AUTH).send(body);
+    expect((await editar({ barra_kg: 15 })).body.barra_kg).toBe(15);
+    expect((await editar({ costo_fatiga: 2 })).body.barra_kg).toBe(15);
+    expect((await editar({ barra_kg: null })).body.barra_kg).toBeNull();
+  });
+
+  it.each([0, -20, "20", true])("rechaza %s", async (barra_kg) => {
+    const res = await request(app).post("/api/exercises").set(AUTH).send(ejercicioBase({ implemento: "barra", barra_kg }));
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/barra_kg/);
+  });
+});
+
 describe("POST /api/exercises — vocabularios y escalas", () => {
   it.each([
     ["implemento", "mancuernita"],

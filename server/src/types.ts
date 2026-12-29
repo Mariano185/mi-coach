@@ -67,6 +67,7 @@ export interface ExerciseDetalle extends Exercise {
   transferencia: number | null;
   proposito: string | null;
   implemento: string | null;
+  barra_kg: number | null; // barra vacía; solo en barra recta, null = no mostrar discos
   angulo_grados: number | null;
   agarre: string | null;
   postura: string | null;
@@ -118,6 +119,7 @@ export interface NewExerciseInput {
   transferencia?: number | null;
   proposito?: string | null;
   implemento: string;
+  barra_kg?: number | null;
   angulo_grados?: number | null;
   agarre?: string | null;
   postura?: string | null;
@@ -328,6 +330,8 @@ export interface ProgramExerciseDetail extends ProgramExercise {
   rastrea_e1rm: 0 | 1;
   dia: number;
   week_id: number;
+  implemento: string | null; // null en los de nombre libre
+  barra_kg: number | null; // ver ExerciseDetalle
   tipo: string | null;
   // e1rm: de v_program_sets_e1rm (RPE + tabla RTS). null sin RPE, con RPE < 5 o si
   // proyecta > 10 reps al fallo.

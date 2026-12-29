@@ -54,6 +54,7 @@ export type EjercicioNormalizado = {
   transferencia: number | null;
   proposito: string | null;
   implemento: string | null;
+  barra_kg: number | null;
   mecanica: string | null;
   fuerza: string | null;
   sesgo_longitud: string | null;
@@ -115,6 +116,10 @@ export function validarEjercicio(ej: EjercicioNormalizado): string[] {
     if (!esEscala1a5(valor)) {
       errores.push(`${campo} debe ser un entero entre 1 y 5`);
     }
+  }
+
+  if (ej.barra_kg !== null && !(Number.isFinite(ej.barra_kg) && ej.barra_kg > 0)) {
+    errores.push("barra_kg debe ser un número mayor a 0, o null si no es una barra recta");
   }
 
   // --- Grilla muscular (reglas 3, 5-8) ---

@@ -76,8 +76,8 @@ Cascadas `ON DELETE CASCADE` week→day→exercise→set.
 
 **Resto:**
 - `exercises` — enciclopedia de ejercicios (ADR 0001, seed en `server/src/seed/`): identidad de la
-  variante (`patron_id`, `ejercicio_padre_id`, implemento, agarre…), costos y `rastrea_e1rm=1` para
-  los movimientos de competencia (reemplazó a `es_basico`, que se dropea en la migración).
+  variante (`patron_id`, `ejercicio_padre_id`, implemento, agarre…), `barra_kg` (barra vacía, solo en barra recta; vacío = no mostrar discos),
+  costos y `rastrea_e1rm=1` para los movimientos de competencia (reemplazó a `es_basico`, que se dropea en la migración).
 - `musculos` · `patrones` · `ejercicio_musculos` — músculos por ejercicio con `rol`
   (agonista/sinergista/estabilizador) y `fraccion_volumen`; alimentan `v_volumen_por_musculo`.
 - `registro_corporal` — Registro corporal: `fecha` (UNIQUE), `peso_kg`, Perímetros opcionales
