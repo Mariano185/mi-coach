@@ -15,20 +15,24 @@ export function horaLocal(d: Date): string {
     .join(":");
 }
 
+// Se arman una sola vez (armarlos es lo caro) y en UTC: la fecha ya viene elegida y no depende de
+// en qué zona esté el teléfono.
+const enUtc = (o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("es-AR", { ...o, timeZone: "UTC" });
+const diaCorto = enUtc({ weekday: "short" });
+const mesCorto = enUtc({ month: "short" });
+const larga = enUtc({ weekday: "long", day: "numeric", month: "long" });
+
 /** "mié 23 dic", o "mié 23 dic 2025" si no es de este año. */
 export function fechaCorta(fecha: string): string {
-  const d = new Date(`${fecha}T12:00:00`);
-  const parte = (o: Intl.DateTimeFormatOptions) =>
-    d.toLocaleDateString("es-AR", o).replace(".", "");
-  const anio = d.getFullYear() === new Date().getFullYear() ? "" : ` ${d.getFullYear()}`;
-  return `${parte({ weekday: "short" })} ${d.getDate()} ${parte({ month: "short" })}${anio}`;
+  const d = new Date(`${fecha}T12:00:00Z`);
+  const parte = (f: Intl.DateTimeFormat) => f.format(d).replace(".", "");
+  const anio = d.getUTCFullYear() === new Date().getFullYear() ? "" : ` ${d.getUTCFullYear()}`;
+  return `${parte(diaCorto)} ${d.getUTCDate()} ${parte(mesCorto)}${anio}`;
 }
 
 /** "Martes 29 de diciembre". */
 export function fechaLarga(fecha: string): string {
-  const texto = new Date(`${fecha}T12:00:00`)
-    .toLocaleDateString("es-AR", { weekday: "long", day: "numeric", month: "long" })
-    .replace(",", "");
+  const texto = larga.format(new Date(`${fecha}T12:00:00Z`)).replace(",", "");
   return texto[0].toUpperCase() + texto.slice(1);
 }
 

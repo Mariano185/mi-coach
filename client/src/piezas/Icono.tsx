@@ -1,3 +1,5 @@
+import { memo } from "react";
+
 // Íconos de trazo en una grilla de 24. Heredan el color del texto y son decorativos:
 // el nombre accesible lo pone siempre el botón o el enlace que los contiene.
 const TRAZOS = {
@@ -22,7 +24,7 @@ const TRAZOS = {
 
 export type NombreIcono = keyof typeof TRAZOS;
 
-export function Icono({ n, t = 22 }: { n: NombreIcono; t?: number }) {
+export const Icono = memo(function Icono({ n, t = 22 }: { n: NombreIcono; t?: number }) {
   return (
     <svg
       className="icono"
@@ -39,4 +41,4 @@ export function Icono({ n, t = 22 }: { n: NombreIcono; t?: number }) {
       <path d={TRAZOS[n]} />
     </svg>
   );
-}
+});

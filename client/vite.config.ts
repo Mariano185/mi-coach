@@ -74,6 +74,14 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        // Las librerías cambian poco: aparte, una versión nueva de la app no las vuelve a bajar.
+        manualChunks: (id) => (id.includes("node_modules") && !id.includes("workbox") ? "librerias" : undefined),
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: {

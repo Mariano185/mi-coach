@@ -1,14 +1,9 @@
-import useSWR from "swr";
 import { colorDeBasico } from "../../basicos";
 import { hace } from "../../fecha";
-import { mejoresPorSesion } from "../../historial";
 import { useHoja } from "../../hojas/useHoja";
 import { num } from "../../numero";
 import { LineaChica } from "../../piezas/Linea";
-import { swrKeys } from "../../swr";
-import type { BasicE1rm, ProgresionEjercicio } from "../../types";
-
-const EN_LA_TARJETA = 12; // sesiones; el resto está en el historial
+import type { BasicE1rm } from "../../types";
 
 export function Basicos({ basicos }: { basicos: BasicE1rm[] }) {
   if (basicos.length === 0) return null;
@@ -35,7 +30,8 @@ export function Basicos({ basicos }: { basicos: BasicE1rm[] }) {
 
 function Tarjeta({ basico: b }: { basico: BasicE1rm }) {
   const { abrir } = useHoja();
-  const { data } = useSWR<ProgresionEjercicio>(swrKeys.progresion(b.exercise_id));
+  // Una lectura guardada por una versión anterior de la app no las trae.
+  const puntos = (b.ultimas_sesiones ?? []).map(({ fecha, e1rm }) => ({ fecha, y: e1rm }));
   return (
     <button
       type="button"
@@ -53,9 +49,7 @@ function Tarjeta({ basico: b }: { basico: BasicE1rm }) {
             `Tu mejor marca, ${hace(b.mejor_fecha!)}`
           : `Mejor: ${num(b.mejor_e1rm, 1)} kg, ${hace(b.mejor_fecha!)}`}
       </span>
-      {data ? (
-        <LineaChica puntos={mejoresPorSesion(data).slice(-EN_LA_TARJETA)} color="var(--color)" />
-      ) : null}
+      <LineaChica puntos={puntos} color="var(--color)" />
     </button>
   );
 }

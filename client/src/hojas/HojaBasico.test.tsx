@@ -3,6 +3,7 @@ import { fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { abrirApp, avanzar } from "../test/app";
 import { crearServidor, type Servidor } from "../test/servidor";
+import type { BasicE1rm } from "../types";
 
 let servidor: Servidor;
 const serie = (peso_kg: number, reps: number, rpe: number, e1rm: number) => ({
@@ -14,8 +15,14 @@ beforeEach(() => {
   vi.setSystemTime(new Date("2026-12-29T18:00:00-03:00"));
   servidor = crearServidor();
   servidor.basicos = [
-    { exercise_id: 1, nombre: "Banca", mejor_e1rm: 120, mejor_fecha: "2026-12-15", actual_e1rm: 118, ultima_fecha: "2026-12-27" },
-    { exercise_id: 3, nombre: "Peso muerto", mejor_e1rm: null, mejor_fecha: null, actual_e1rm: null, ultima_fecha: null },
+    { exercise_id: 1, nombre: "Banca", mejor_e1rm: 120, mejor_fecha: "2026-12-15", actual_e1rm: 118, ultima_fecha: "2026-12-27",
+      ultimas_sesiones: [
+        { fecha: "2026-12-08", e1rm: 120 },
+        { fecha: "2026-12-15", e1rm: 120 },
+        { fecha: "2026-12-27", e1rm: 118 },
+      ],
+    },
+    { exercise_id: 3, nombre: "Peso muerto", mejor_e1rm: null, mejor_fecha: null, actual_e1rm: null, ultima_fecha: null, ultimas_sesiones: [] },
   ];
   servidor.sesiones = [
     { fecha: "2026-12-08", series: [serie(100, 5, 8, 120), serie(90, 5, 8, 108)] },
@@ -39,6 +46,18 @@ describe("el historial de un básico", () => {
     fireEvent.click(screen.getByRole("button", { name: /Banca.*Mejor: 120 kg, hace 14 días/ }));
     await avanzar(100);
     expect(screen.getByRole("dialog", { name: "Banca" })).toBeTruthy();
+  });
+
+  it("su tarjeta dibuja las últimas sesiones que da el resumen, sin bajar la historia completa", async () => {
+    await abrirApp("/hoy");
+    const tarjeta = screen.getByRole("button", { name: /Banca/ });
+    expect(tarjeta.querySelector(".linea-chica path")!.getAttribute("d")!.match(/[ML]/g)).toHaveLength(3);
+  });
+
+  it("la tarjeta se ve igual con una lectura guardada por una versión que no traía las sesiones", async () => {
+    servidor.basicos = servidor.basicos.map(({ ultimas_sesiones: _, ...b }) => b as BasicE1rm);
+    await abrirApp("/hoy");
+    expect(screen.getByRole("button", { name: /Banca.*Mejor: 120 kg/ })).toBeTruthy();
   });
 
   it("la tabla tiene la mejor serie de confianza alta de cada sesión, y marca una sola mejor", async () => {

@@ -1,13 +1,16 @@
+import { Suspense, lazy } from "react";
 import { Outlet, useMatches } from "react-router-dom";
-import { Hojas } from "../hojas/Hojas";
 import { useHoja } from "../hojas/useHoja";
 import { Avisos } from "../piezas/avisar";
 import { Icono, type NombreIcono } from "../piezas/Icono";
 import { usePrecarga } from "../registro/precarga";
 import { useEnvio } from "../registro/useEnvio";
 import { SeriesRechazadas, SinConexion, SinLugar } from "./Avisos";
+import { hojas } from "./porPartes";
 import { rutas } from "./rutas";
 import { Enlace } from "./transicion";
+
+const Hojas = lazy(async () => ({ default: (await hojas()).Hojas }));
 
 const SECCIONES: Array<{ a: string; nombre: string; icono: NombreIcono }> = [
   { a: rutas.hoy, nombre: "Hoy", icono: "hoy" },
@@ -31,7 +34,7 @@ export interface PedidoAlMarco {
 
 // Navegación por secciones: abajo en el teléfono, al costado en escritorio.
 export function Marco() {
-  const { abrir } = useHoja();
+  const { hoja, abrir } = useHoja();
   useEnvio();
   usePrecarga();
   const sinNavegacion = useMatches()
@@ -65,7 +68,11 @@ export function Marco() {
         </nav>
       )}
       <Avisos />
-      <Hojas />
+      {hoja ? (
+        <Suspense>
+          <Hojas />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

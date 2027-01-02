@@ -137,6 +137,25 @@ describe("GET /api/stats", () => {
     expect(bench.mejor_fecha).toBe("2026-07-11");
   });
 
+  it("ultimas_sesiones trae el mejor e1RM de confianza alta de las últimas 12, en orden", async () => {
+    const fechas = Array.from({ length: 14 }, (_, i) => `2026-05-${String(i + 1).padStart(2, "0")}`);
+    // Cargadas de la más nueva a la más vieja: el orden sale de la fecha, no del id.
+    [...fechas].reverse().forEach((fecha, i) => {
+      const ex = insertExercise(insertDay(i + 1, fecha), benchId);
+      insertSet(ex, 1, 70, 5, 8); // e1rm 86.3
+      insertSet(ex, 2, 60, 5, 8); // menos: no cuenta
+    });
+    const flojo = insertExercise(insertDay(20, "2026-05-20"), benchId);
+    insertSet(flojo, 1, 100, 3, 6); // RPE 6: confianza baja, no es sesión de la tarjeta
+
+    const res = await request(app).get("/api/stats").set(AUTH);
+    const de = (nombre: string) => res.body.basicos.find((b: { nombre: string }) => b.nombre === nombre);
+    expect(de("Flat Bench Press (barra)").ultimas_sesiones).toEqual(
+      fechas.slice(2).map((fecha) => ({ fecha, e1rm: 86.3 }))
+    );
+    expect(de("Mid/High Bar Back Squat").ultimas_sesiones).toEqual([]);
+  });
+
   it("con una sola sesión entrenada, actual_e1rm === mejor_e1rm sin crashear", async () => {
     const d1 = insertExercise(insertDay(1, "2026-07-11"), benchId);
     insertSet(d1, 1, 80, 5, 8);

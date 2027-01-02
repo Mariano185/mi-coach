@@ -237,7 +237,7 @@ Todas las rutas (salvo las públicas) requieren cookie de sesión o header `X-Co
 | GET/PATCH | `/api/exercises/:id` | ejercicio con biomecánica, grilla muscular y variantes / editar (merge parcial, sin DELETE) |
 | GET | `/api/musculos` · `/api/patrones` | catálogo canónico de la enciclopedia (solo lectura) |
 | GET/PUT | `/api/cuerpo?fecha=` | Registro corporal: una fecha (o `null`) o, sin parámetros, todo el historial; upsert por fecha con peso obligatorio y perímetros (brazo/pierna/abdomen, cm) opcionales |
-| GET | `/api/stats` | e1RM por básico, tendencia de peso, volumen semanal |
+| GET | `/api/stats` | e1RM por básico (con sus últimas 12 sesiones), tendencia de peso, volumen semanal |
 | GET/PUT | `/api/trac` | bienestar diario (upsert por fecha) |
 | GET/PUT | `/api/ingesta?fecha=` · `?desde=&hasta=` | Ingesta diaria: una fecha (o `null`), un rango (solo fechas cargadas), upsert por fecha con kcal/proteína/carbos/grasas obligatorios |
 | GET | `/api/nutricion/dia?fecha=` | vista del día de Nutrición: Ingesta diaria + Objetivo nutricional vigente con su nota (ADR 0003) + Pasos diarios (o `null`) |
