@@ -168,11 +168,14 @@ export function useCarga(ej: EjercicioVisto, alTerminar: () => void) {
     setSinGuardar(resto);
   };
 
-  const elegir = (s: SerieVista) => {
-    if (s.id === serie.id) return;
-    guardar();
-    mostrar(s);
-  };
+  const elegir = useCallback(
+    (s: SerieVista) => {
+      if (s.id === vivo.current.serie.id) return;
+      guardar();
+      mostrar(s);
+    },
+    [guardar, mostrar]
+  );
 
   const borrar = () => {
     clearTimeout(relojAvanzar.current);

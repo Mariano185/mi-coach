@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { memo, useCallback, useRef } from "react";
 import { useParams } from "react-router-dom";
 import { rutas } from "../../marco/rutas";
 import { Enlace, reducido, useIr } from "../../marco/transicion";
@@ -116,6 +116,15 @@ function Series({
     if (diaCompleto) ir(rutas.resumen(ej.day_id));
   });
   const { serie, valores, vuelta, cambiar, invalidar, elegir, borrar, soltarCampo } = carga;
+
+  const elegirEnTabla = useCallback(
+    (s: SerieVista) => {
+      elegir(s);
+      // En el teléfono la tabla está más abajo que los campos.
+      if (window.scrollY > 0) window.scrollTo({ top: 0, behavior: reducido() ? "auto" : "smooth" });
+    },
+    [elegir]
+  );
 
   const kg = valores.real_peso ?? 0;
   const paso = pasoDePeso(ej);
@@ -246,17 +255,7 @@ function Series({
       </section>
 
       <div className="serie__lado">
-        <Tabla
-          ej={ej}
-          elegida={serie.id}
-          onElegir={(s) => {
-            elegir(s);
-            // En el teléfono la tabla está más abajo que los campos.
-            if (window.scrollY > 0) {
-              window.scrollTo({ top: 0, behavior: reducido() ? "auto" : "smooth" });
-            }
-          }}
-        />
+        <Tabla ej={ej} elegida={serie.id} onElegir={elegirEnTabla} />
         <Totales ej={ej} />
         {alLado}
       </div>
@@ -284,7 +283,9 @@ function Estado({ serie, pideRpe }: { serie: SerieVista; pideRpe: boolean }) {
   );
 }
 
-function Tabla({
+// memo, igual que Totales: al ajustar un valor la pantalla se dibuja en cada paso del dedo, y estas
+// dos solo cambian cuando la serie se guarda.
+const Tabla = memo(function Tabla({
   ej,
   elegida,
   onElegir,
@@ -343,7 +344,7 @@ function Tabla({
       </table>
     </section>
   );
-}
+});
 
 function Real({ s }: { s: SerieVista }) {
   if (s.real_peso == null && s.real_reps == null && s.real_rpe == null) return <span>Sin hacer</span>;
@@ -366,7 +367,7 @@ function Real({ s }: { s: SerieVista }) {
   );
 }
 
-function Totales({ ej }: { ej: EjercicioVisto }) {
+const Totales = memo(function Totales({ ej }: { ej: EjercicioVisto }) {
   // Solo confianza alta: una serie de RPE bajo no es "la mejor" (ADR 0002).
   const mejor = Math.max(0, ...ej.sets.map((s) => (s.e1rm_confianza === "alta" ? (s.e1rm ?? 0) : 0)));
   // Peso por reps alcanza para sumar; el tonelaje del server no está mientras no hay señal.
@@ -395,7 +396,7 @@ function Totales({ ej }: { ej: EjercicioVisto }) {
       </div>
     </dl>
   );
-}
+});
 
 function Vecinos({ dia, actual }: { dia: ProgramDayDetail; actual: number }) {
   const aca = dia.exercises.findIndex((e) => e.id === actual);
