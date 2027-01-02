@@ -4,6 +4,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 import { vi } from "vitest";
 import { V_PROGRAM_SETS_E1RM_SQL } from "../e1rm-sql.js";
+import { INDICES_SQL } from "../indices-sql.js";
 
 // DB en memoria compartida por todos los tests del mismo archivo.
 export function createTestDb() {
@@ -201,6 +202,7 @@ export function createTestDb() {
       GROUP BY pw.id, m.id
       ORDER BY semana_creada, week_id, m.grupo, m.nombre;
   `);
+  db.exec(INDICES_SQL);
   // Misma vista que producción (db.ts): el DDL es compartido para que los tests no
   // validen una fórmula de e1RM que producción ya no usa.
   db.exec(V_PROGRAM_SETS_E1RM_SQL);

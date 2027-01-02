@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 import { seedEnciclopedia } from "./seed/index.js";
 import { V_PROGRAM_SETS_E1RM_SQL } from "./e1rm-sql.js";
+import { INDICES_SQL } from "./indices-sql.js";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 // coach.db: por defecto en la raíz de mi-coach/ (dos niveles arriba de server/src).
@@ -295,6 +296,9 @@ function migrate(): void {
   ]) {
     try { db.exec(col); } catch { /* columna ya existe */ }
   }
+
+  // Van después de los recreates de arriba: al recrear una tabla se pierden sus índices.
+  db.exec(INDICES_SQL);
 
   // v_sets_e1rm leía de sets (eliminada arriba); quedaba huérfana en DBs ya desplegadas porque
   // el CREATE VIEW viejo salió del DDL sin un DROP explícito que la limpiara.
