@@ -85,6 +85,8 @@
 .pagina { max-width: 1160px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top)) 18px calc(var(--alto-abajo) + 40px); }
 .cabecera { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 .cabecera > :first-child { flex: 1; min-width: 0; }
+/* Un título suelto no se achica: se acorta lo que tiene al lado. */
+.cabecera > h1:first-child { flex: 1 0 auto; min-width: auto; }
 .cabecera p { color: var(--tenue); }
 .cabecera-sub { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 14px; color: var(--tenue); }
 .cabecera-sub .redondo { color: var(--texto); }
