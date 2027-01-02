@@ -95,6 +95,35 @@ describe("GET /api/exercises/:id", () => {
       { id: varianteId, nombre: "Press banca pausa 3s", tipo_variante: "pausa" },
     ]);
   });
+
+  it("?detalle=full trae de cada ejercicio lo mismo que su detalle, sin mezclar músculos ni variantes", async () => {
+    const musculo = (nombre: string) =>
+      db.prepare("INSERT INTO musculos (nombre, grupo, biarticular) VALUES (?, 'pierna', 0)").run(nombre).lastInsertRowid;
+    const ejercicio = (nombre: string, padre: number | bigint | null = null) =>
+      db
+        .prepare("INSERT INTO exercises (nombre, categoria, ejercicio_padre_id, tipo_variante) VALUES (?, 'Básico', ?, 'pausa')")
+        .run(nombre, padre).lastInsertRowid;
+    const trabaja = db.prepare(
+      "INSERT INTO ejercicio_musculos (exercise_id, musculo_id, rol, orden, fraccion_volumen) VALUES (?, ?, ?, ?, ?)"
+    );
+    const [cuadriceps, gluteo] = [musculo("Cuádriceps X"), musculo("Glúteo X")];
+    const prensa = ejercicio("Prensa X");
+    const hack = ejercicio("Hack X");
+    ejercicio("Prensa X pies altos", prensa);
+    ejercicio("Prensa X a una pierna", prensa);
+    trabaja.run(prensa, gluteo, "sinergista", 2, 0.5);
+    trabaja.run(prensa, cuadriceps, "agonista", 1, 1);
+    trabaja.run(hack, cuadriceps, "agonista", 1, 1);
+
+    const full = await request(app).get("/api/exercises?detalle=full").set(AUTH);
+    for (const e of full.body as Array<{ id: number }>) {
+      const uno = await request(app).get(`/api/exercises/${e.id}`).set(AUTH);
+      expect(e).toEqual(uno.body);
+    }
+    const p = full.body.find((e: { nombre: string }) => e.nombre === "Prensa X");
+    expect(p.variantes.map((v: { nombre: string }) => v.nombre)).toEqual(["Prensa X a una pierna", "Prensa X pies altos"]);
+    expect(p.musculos.map((m: { nombre: string }) => m.nombre)).toEqual(["Cuádriceps X", "Glúteo X"]);
+  });
 });
 
 describe("integridad del schema de la enciclopedia", () => {

@@ -66,8 +66,7 @@ exercisesRouter.get("/", (req, res) => {
     )
     .all() as Array<Omit<ExerciseDetalle, "variantes" | "musculos">>;
 
-  const detalle = rows.map((r) => attachMusculosYVariantes(r));
-  res.json(detalle);
+  res.json(conMusculosYVariantes(rows));
 });
 
 // GET /api/exercises/:id — un ejercicio con su biomecánica, variantes y grilla
@@ -87,27 +86,40 @@ exercisesRouter.get("/:id", (req, res) => {
     .get(id) as Omit<ExerciseDetalle, "variantes" | "musculos"> | undefined;
   if (!row) return res.status(404).json({ error: "ejercicio no encontrado" });
 
-  res.json(attachMusculosYVariantes(row));
+  res.json(conMusculosYVariantes([row])[0]);
 });
 
-function attachMusculosYVariantes(
-  row: Omit<ExerciseDetalle, "variantes" | "musculos">
-): ExerciseDetalle {
+// Dos consultas para todos los ejercicios pedidos, no dos por ejercicio: el catálogo
+// completo son unos 150.
+function conMusculosYVariantes(
+  rows: Array<Omit<ExerciseDetalle, "variantes" | "musculos">>
+): ExerciseDetalle[] {
+  const ids = JSON.stringify(rows.map((r) => r.id));
+
   const variantes = db
-    .prepare("SELECT id, nombre, tipo_variante FROM exercises WHERE ejercicio_padre_id = ? ORDER BY nombre")
-    .all(row.id) as ExerciseDetalle["variantes"];
+    .prepare(
+      `SELECT ejercicio_padre_id, id, nombre, tipo_variante FROM exercises
+       WHERE ejercicio_padre_id IN (SELECT value FROM json_each(?))
+       ORDER BY nombre`
+    )
+    .all(ids) as Array<ExerciseDetalle["variantes"][number] & { ejercicio_padre_id: number }>;
 
   const musculos = db
     .prepare(
-      `SELECT em.musculo_id, m.nombre, m.grupo, em.rol, em.orden, em.fraccion_volumen
+      `SELECT em.exercise_id, em.musculo_id, m.nombre, m.grupo, em.rol, em.orden, em.fraccion_volumen
        FROM ejercicio_musculos em
        JOIN musculos m ON m.id = em.musculo_id
-       WHERE em.exercise_id = ?
-       ORDER BY em.orden`
+       WHERE em.exercise_id IN (SELECT value FROM json_each(?))
+       ORDER BY em.exercise_id, em.orden`
     )
-    .all(row.id) as ExerciseDetalle["musculos"];
+    .all(ids) as Array<ExerciseDetalle["musculos"][number] & { exercise_id: number }>;
 
-  return { ...row, variantes, musculos };
+  const detalle = new Map(
+    rows.map((r): [number, ExerciseDetalle] => [r.id, { ...r, variantes: [], musculos: [] }])
+  );
+  for (const { ejercicio_padre_id, ...v } of variantes) detalle.get(ejercicio_padre_id)!.variantes.push(v);
+  for (const { exercise_id, ...m } of musculos) detalle.get(exercise_id)!.musculos.push(m);
+  return [...detalle.values()];
 }
 
 // Campos server-controlled: nunca vienen del cliente. rastrea_e1rm marca los 3
@@ -293,7 +305,7 @@ exercisesRouter.post("/", (req, res) => {
     )
     .get(id) as Omit<ExerciseDetalle, "variantes" | "musculos">;
 
-  res.status(201).json(attachMusculosYVariantes(row));
+  res.status(201).json(conMusculosYVariantes([row])[0]);
 });
 
 // PATCH /api/exercises/:id — merge parcial (undefined no toca el campo, null
@@ -438,5 +450,5 @@ exercisesRouter.patch("/:id", (req, res) => {
     )
     .get(id) as Omit<ExerciseDetalle, "variantes" | "musculos">;
 
-  res.json(attachMusculosYVariantes(row));
+  res.json(conMusculosYVariantes([row])[0]);
 });
