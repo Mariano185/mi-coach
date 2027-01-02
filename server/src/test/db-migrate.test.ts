@@ -65,6 +65,31 @@ describe("initDb() — migración idempotente", () => {
     db.prepare("DELETE FROM exercises WHERE nombre = 'Remo propio'").run();
   });
 
+  it("una DB sin índices en las claves foráneas los crea al arrancar, y bajar una semana no recorre tablas enteras", async () => {
+    const { db, initDb } = await import("../db.js");
+    initDb();
+    const indices = () =>
+      (db.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND name LIKE 'idx_%' ORDER BY name").pluck().all());
+    const todos = indices();
+    expect(todos).not.toHaveLength(0);
+    for (const i of todos) db.exec(`DROP INDEX ${i}`); // como estaba la DB desplegada
+
+    initDb();
+    initDb();
+
+    expect(indices()).toEqual(todos);
+    const plan = db
+      .prepare(
+        `EXPLAIN QUERY PLAN
+         SELECT ps.id FROM program_days pd
+         JOIN program_exercises pe ON pe.day_id = pd.id
+         JOIN program_sets ps ON ps.program_exercise_id = pe.id
+         WHERE pd.week_id = 1`
+      )
+      .all() as Array<{ detail: string }>;
+    expect(plan.map((p) => p.detail).filter((d) => /^SCAN|AUTOMATIC/.test(d))).toEqual([]);
+  });
+
   it("crea ingesta_diaria (una fila por fecha, cuatro valores obligatorios ≥ 0) y es idempotente (issue #22)", async () => {
     const { db, initDb } = await import("../db.js");
     expect(() => initDb()).not.toThrow();

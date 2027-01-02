@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import compression from "compression";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve, sep } from "node:path";
 import { existsSync } from "node:fs";
@@ -24,6 +25,9 @@ initDb();
 bootstrapAuth();
 
 const app = express();
+// Comprime la API y la SPA (br o gzip, lo que acepte el cliente). Le toca a este proceso: en
+// producción no hay nginx ni otro proxy adelante que lo haga.
+app.use(compression());
 // CORS: refleja el origin (dev=Vite en :5173, prod=mismo server). credentials:true para cookies.
 app.use(cors({ origin: true, credentials: true }));
 app.use(express.json());

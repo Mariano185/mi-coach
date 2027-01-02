@@ -59,7 +59,7 @@ npm test           # tests de la API (server) y de las pantallas (client)
 ```
 
 En **producción**, un solo proceso Express sirve la API en `/api/*` y el `client/dist`
-como SPA (static + catch-all fallback). Ver `server/src/index.ts`.
+como SPA (static + catch-all fallback), todo comprimido (`compression`). Ver `server/src/index.ts`.
 
 `COACH_DB_PATH` (env) sobreescribe la ruta de `coach.db`; default = raíz del repo.
 
@@ -191,6 +191,11 @@ opcional con Tailscale Funnel: `docs/deploy/TAILSCALE.md`. Atajo de iOS para los
 - **e1RM siempre desde la vista** `v_program_sets_e1rm` (RPE + tabla RTS, con `e1rm_confianza`),
   nunca recalculado a mano en JS/SQL ad-hoc. "Mejor e1RM" y tendencia filtran
   `e1rm_confianza = 'alta'`.
+- **Índices**: SQLite no indexa las claves foráneas solo; los del programa están en `server/src/indices-sql.ts`
+  (compartido con los tests). Una consulta nueva que filtre o junte por otra columna se mira con
+  `EXPLAIN QUERY PLAN`: `SCAN` o `AUTOMATIC INDEX` sobre `program_*` quiere decir que falta uno.
+- **Sin consultas dentro de un bucle** al leer: se trae todo lo del pedido junto y se reparte en JS
+  (`conMusculosYVariantes` en `exercises.ts`, `leerDias` en `coach-semana.ts`).
 - **Registro de series** (`client/src/registro/`, ADR 0004): las pantallas nunca llaman a la API de
   series. Escriben con `guardarSerie()` y leen con los hooks de `lecturas.ts`, que superponen a lo
   leído lo que está solo en el teléfono (series, avance del día y de la semana). La cola vive en
