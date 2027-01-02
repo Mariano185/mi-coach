@@ -35,7 +35,7 @@ mi-coach/
 │                 validacion/  validadores compartidos (fecha, ejercicio, objetivo nutricional)
 │                 test/   (vitest + supertest, DB en memoria)
 ├── client/src/   App.tsx · api.ts · swr.ts · types.ts · tema.ts · main.tsx
-│                 marco/      rutas, navegación, avisos, sesión, transiciones
+│                 marco/      rutas, navegación, avisos, sesión, transiciones, carga por partes
 │                 pantallas/  hoy/ · Programa · Dia · ejercicio/ · Resumen · nutricion/ · cuerpo/ · Ingreso
 │                 hojas/      Trac, ingesta, registro corporal, historial de un básico, ajustes
 │                 piezas/     componentes compartidos (Implemento, Dial, Cinta, Linea, Paso…)
@@ -204,9 +204,14 @@ opcional con Tailscale Funnel: `docs/deploy/TAILSCALE.md`. Atajo de iOS para los
 - **Navegación**: direcciones solo en `marco/rutas.ts` (traduce las viejas); se cambia de pantalla con
   `Enlace`/`useIr` (`marco/transicion.tsx`), que animan y respetan movimiento reducido. Las hojas viven en
   la dirección (`?hoja=trac:2026-12-29`, `useHoja`), así que volver atrás las cierra.
+- **Carga por partes** (`marco/porPartes.ts`): solo Hoy y el ingreso van en el archivo inicial. Una pantalla
+  nueva se agrega ahí y en su ruta con `lazy`; `bajarElResto` la trae un momento después de abrir.
+- **Precarga** (`registro/precarga.ts`): deja el mesociclo listo para usarlo sin señal, de a cuatro pedidos y
+  sin repetir. Lo que una pantalla necesite sin señal y no haya pedido antes, va ahí.
 - **Formularios en hojas**: guardan solo lo que la persona tocó sobre lo último leído, no se habilitan hasta
   haber leído lo guardado y muestran la falla en el pie sin perder lo escrito. Todo menos las series necesita conexión.
-- **Números y fechas** se muestran con `numero.ts` (coma decimal) y `fecha.ts` (fecha local, nunca UTC).
+- **Números y fechas** se muestran con `numero.ts` (coma decimal) y `fecha.ts` (fecha local, nunca UTC). Nada de
+  `toLocaleString` suelto: arma un formateador en cada llamada, y ahí está la mitad del costo de dibujar.
 - **Tests del client**: abren la app entera (`abrirApp`) contra `test/servidor.ts`, que solo reemplaza `fetch`.
 
 ## Agent skills
