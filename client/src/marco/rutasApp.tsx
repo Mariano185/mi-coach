@@ -7,16 +7,11 @@ import {
   useLocation,
   useSearchParams,
 } from "react-router-dom";
-import { Dia } from "../pantallas/Dia";
-import { Cuerpo } from "../pantallas/cuerpo/Cuerpo";
 import { Hoy } from "../pantallas/hoy/Hoy";
-import { Nutricion } from "../pantallas/nutricion/Nutricion";
 import { Ingreso } from "../pantallas/Ingreso";
-import { Programa } from "../pantallas/Programa";
-import { Resumen } from "../pantallas/Resumen";
-import { Ejercicio } from "../pantallas/ejercicio/Ejercicio";
 import { VersionNueva } from "./Avisos";
 import { Marco, type PedidoAlMarco } from "./Marco";
+import { pantallas } from "./porPartes";
 import { RequiereSesion } from "./RequiereSesion";
 import { rutas, traducirRuta } from "./rutas";
 import { anotarPosicion } from "./transicion";
@@ -95,20 +90,20 @@ export const crearRouter = () =>
             </RequiereSesion>
           ),
           children: [
-            { path: rutas.cuerpo, element: <Cuerpo /> },
-            { path: rutas.nutricion, element: <Nutricion /> },
+            { path: rutas.cuerpo, lazy: pantallas.cuerpo },
+            { path: rutas.nutricion, lazy: pantallas.nutricion },
             { path: rutas.hoy, element: <Hoy /> },
-            { path: rutas.programa, element: <Programa /> },
-            { path: "/programa/semanas/:weekId", element: <Programa /> },
-            { path: "/programa/dias/:dayId", element: <Dia /> },
+            { path: rutas.programa, lazy: pantallas.programa },
+            { path: "/programa/semanas/:weekId", lazy: pantallas.programa },
+            { path: "/programa/dias/:dayId", lazy: pantallas.dia },
             {
               path: "/programa/dias/:dayId/ejercicios/:exerciseId",
-              element: <Ejercicio />,
+              lazy: pantallas.ejercicio,
               handle: { sinNavegacion: "telefono" } satisfies PedidoAlMarco,
             },
             {
               path: "/programa/dias/:dayId/resumen",
-              element: <Resumen />,
+              lazy: pantallas.resumen,
               handle: { sinNavegacion: "todo" } satisfies PedidoAlMarco,
             },
             { path: "*", element: <NoEncontrada /> },

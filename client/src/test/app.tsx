@@ -18,10 +18,13 @@ export async function abrirApp(ruta: string): Promise<void> {
   vi.resetModules();
   window.history.replaceState(null, "", ruta);
   localStorage.setItem("mi-coach:auth-ok", String(Date.now()));
-  const [{ App }, { crearRouter }] = await Promise.all([
+  const [{ App }, { crearRouter }, { bajarElResto }] = await Promise.all([
     import("../App"),
     import("../marco/rutasApp"),
+    import("../marco/porPartes"),
   ]);
+  // Con el reloj simulado no se puede esperar a que se lea un archivo: se leen todos antes.
+  await bajarElResto();
   render(<App router={crearRouter()} />);
   await avanzar(50);
 }

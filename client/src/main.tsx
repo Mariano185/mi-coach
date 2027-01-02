@@ -1,6 +1,7 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { App } from "./App";
+import { bajarElResto } from "./marco/porPartes";
 import { crearRouter } from "./marco/rutasApp";
 import { escucharHistorial } from "./marco/transicion";
 import { iniciarTema } from "./tema";
@@ -27,3 +28,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
     <App router={crearRouter()} />
   </React.StrictMode>
 );
+
+// Después de lo que pide la pantalla que se abrió. Safari no tiene requestIdleCallback.
+window.addEventListener("load", () => setTimeout(() => void bajarElResto(), 1500));
