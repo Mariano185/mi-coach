@@ -519,6 +519,8 @@ export interface BasicE1rm {
   mejor_fecha: string | null;  // YYYY-MM-DD del día del PR
   actual_e1rm: number | null;  // mejor de las últimas sesiones de ESE básico
   ultima_fecha: string | null; // último día entrenado
+  /** El mejor e1RM de cada una de las últimas 12 sesiones, de la más vieja a la más nueva. */
+  ultimas_sesiones: Array<{ fecha: string; e1rm: number }>;
 }
 
 export interface WeightTrendPoint {

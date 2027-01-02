@@ -10,6 +10,10 @@ export const statsRouter = Router();
 // el valor hacia abajo (siempre pierde contra el día pesado dentro de esas 3 sesiones).
 const SESIONES_ACTUAL = 3;
 
+// Sesiones que dibuja la tarjeta de cada básico en Hoy. Van acá para que la pantalla no baje la
+// historia completa de los tres (/coach/progresion) solo para mostrar el final.
+const SESIONES_TARJETA = 12;
+
 // "Se le sigue el e1RM": los movimientos de competencia. Ver docs/adr/0001.
 const RASTREA_E1RM = "e.rastrea_e1rm = 1";
 
@@ -22,7 +26,7 @@ statsRouter.get("/", (_req, res) => {
   // que los 3 básicos aparezcan aunque no tengan series (null → "Sin datos" en el cliente).
   // Solo e1RM de confianza alta (RPE ≥ 7): una serie técnica @6 se ve en el historial,
   // pero no es PR ni mueve la tendencia (ADR 0002).
-  const basicos = db
+  const filas = db
     .prepare(
       `WITH dias AS (
          SELECT e.id AS exercise_id, pd.fecha, MAX(v.e1rm) AS e1rm_dia
@@ -44,12 +48,22 @@ statsRouter.get("/", (_req, res) => {
             ORDER BY d.e1rm_dia DESC, d.fecha DESC LIMIT 1)            AS mejor_fecha,
          (SELECT MAX(e1rm_dia) FROM rankeado r
             WHERE r.exercise_id = e.id AND r.rn <= ?)                  AS actual_e1rm,
-         (SELECT MAX(fecha) FROM dias d WHERE d.exercise_id = e.id)    AS ultima_fecha
+         (SELECT MAX(fecha) FROM dias d WHERE d.exercise_id = e.id)    AS ultima_fecha,
+         (SELECT json_group_array(json_object('fecha', fecha, 'e1rm', e1rm_dia)) FROM (
+            SELECT r.fecha, r.e1rm_dia FROM rankeado r
+            WHERE r.exercise_id = e.id AND r.rn <= ? ORDER BY r.fecha
+          ))                                                           AS ultimas_sesiones
        FROM exercises e
        WHERE ${RASTREA_E1RM}
        ORDER BY e.id`
     )
-    .all(SESIONES_ACTUAL) as BasicE1rm[];
+    .all(SESIONES_ACTUAL, SESIONES_TARJETA) as Array<
+    Omit<BasicE1rm, "ultimas_sesiones"> & { ultimas_sesiones: string }
+  >;
+  const basicos: BasicE1rm[] = filas.map((f) => ({
+    ...f,
+    ultimas_sesiones: JSON.parse(f.ultimas_sesiones),
+  }));
 
   // 2) Tendencia de peso con promedio móvil de 7 días (window function en SQL).
   const tendencia_peso = db

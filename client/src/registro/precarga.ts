@@ -6,7 +6,7 @@ import { mutate } from "swr";
 import { useConnectivity } from "../connectivity";
 import { swrFetcher, swrKeys } from "../swr";
 import { ultimaCreada } from "./lecturas";
-import type { ProgramDayDetail, ProgramWeek, ProgramWeekDetail } from "../types";
+import type { ProgramDayDetail, ProgramWeek, ProgramWeekDetail, Stats } from "../types";
 
 // Las demás conexiones (el navegador abre hasta 6 por server) quedan para lo que pida la pantalla.
 const A_LA_VEZ = 4;
@@ -96,6 +96,9 @@ async function precargar(bajadas: Bajadas, cancelado: () => boolean): Promise<vo
 
   // De a una semana: la última es la que se va a entrenar y tiene que quedar entera primero.
   await bajarSemana(ultima.id);
+  // El historial que se abre desde Hoy, aunque esta semana no toque ese básico.
+  const { basicos } = await bajar<Stats>(swrKeys.stats());
+  await Promise.all(basicos.map((b) => bajar(swrKeys.progresion(b.exercise_id))));
   const delMesociclo = semanas
     .filter((s) => s.mesociclo_id === ultima.mesociclo_id && s.id !== ultima.id)
     .sort((a, b) => b.id - a.id);
